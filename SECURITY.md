@@ -1,5 +1,7 @@
 # Security boundaries
 
+To report a security issue privately, email [cordium@inpriv.xyz](mailto:cordium@inpriv.xyz). Please avoid posting sensitive details in a public issue.
+
 Anonymous publishing intentionally serves untrusted HTML and JavaScript. Public pages retain CSP sandbox without allow-same-origin, object-src none, base-uri none, and frame-ancestors self. form-action none prevents form submission; it does not stop arbitrary scripts from making allowed HTTPS requests or collecting information a visitor types. Do not enter sensitive information in untrusted publications.
 
 Application scripts use external same-origin files. Admin scripts retain their nonce CSP, with no unsafe-inline script permission. Titles, errors, search terms, and operator metrics render as escaped template text or textContent. SQL values are parameterized; dynamic sort expressions come from a fixed whitelist. Uploaded HTML is deliberately returned verbatim only on its isolated public route.

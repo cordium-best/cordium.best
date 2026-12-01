@@ -22,7 +22,7 @@ for path in ["/missing-page", "/not/a/real/path", "/static/missing.css"]:
     assert response.headers["Cache-Control"] == "no-store"
     assert "noindex" in response.headers["X-Robots-Tag"]
     assert "script-src 'self';" in response.headers["Content-Security-Policy"]
-    assert b"support@cordium.best" in response.data
+    assert b"cordium@inpriv.xyz" in response.data
 response = client.post("/developers")
 assert response.status_code == 405 and "GET" in response.headers["Allow"]
 assert b"That action is unavailable here." in response.data

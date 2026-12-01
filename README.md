@@ -96,6 +96,8 @@ The “c” mark is [`static/icon.svg`](static/icon.svg). Favicon and app icons 
 
 Uploaded pages are untrusted public content and may run JavaScript. Cordium isolates them from the main site origin and applies a restrictive content security policy, but visitors should not enter sensitive information into uploaded pages. See [`SECURITY.md`](SECURITY.md) for the application’s security boundaries.
 
+For support, abuse reports, removal requests, or security concerns, email [cordium@inpriv.xyz](mailto:cordium@inpriv.xyz).
+
 ## License
 
 This repository currently has no open-source license. All rights are reserved.

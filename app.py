@@ -22,7 +22,7 @@ from flask import (
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 65536
 DB = os.getenv("DATABASE", "/data/cordium.sqlite3")
-CONTACT = "support@cordium.best"
+CONTACT = "cordium@inpriv.xyz"
 BASE = os.getenv("PUBLIC_URL", "https://cordium.best").rstrip("/")
 PROJECT_ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
 PROJECT_ID_LENGTH = 12
