@@ -40,7 +40,7 @@ Show the one-time deletion secret privately so I can save it. Never include it i
   <aside class="fun-fact" aria-labelledby="fun-fact-title">
     <div class="fun-fact-grid">
       <div><div class="eyebrow" id="fun-fact-title">A little fun fact</div><p><strong>{{ "{:,}".format(total_lines) }}</strong> lines across <strong>{{ "{:,}".format(total_pages) }}</strong> live pages.</p></div>
-      <div><div class="eyebrow">URL combinations</div><p><strong>{{ url_combinations_label }}</strong> possible page IDs.</p>{% if one_guess_denominator %}<p class="fun-fact-odds">One random guess: about <strong>1 in {{ "{:,}".format(one_guess_denominator) }}</strong> to hit a live page.</p>{% else %}<p class="fun-fact-odds">Publish a page and the odds will appear here.</p>{% endif %}</div>
+      <div><div class="eyebrow">URL combinations</div><p><strong>{{ url_combinations_label }}</strong> possible page IDs.</p>{% if one_guess_denominator %}<p class="fun-fact-odds">One random guess: about <strong>1 in {{ "{:,}".format(one_guess_denominator) }}</strong> ({{ one_guess_percent }}%) to hit a live page.</p>{% else %}<p class="fun-fact-odds">Publish a page and the odds will appear here.</p>{% endif %}</div>
     </div>
     <small>The line total counts line breaks only; page code isn’t analyzed or run for it. Guess odds assume one uniformly random ID. Anyone with a link can still open that page.</small>
   </aside>

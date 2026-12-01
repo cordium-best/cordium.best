@@ -1,5 +1,6 @@
 import threading
 import os, sqlite3, secrets, re, time, hmac, hashlib, gzip, json
+from decimal import Decimal
 from html import escape
 from urllib.parse import urlsplit
 import ipaddress
@@ -801,6 +802,13 @@ def home():
         if total_pages
         else None
     )
+    one_guess_percent = (
+        f"{Decimal(total_pages) * 100 / Decimal(PROJECT_ID_COMBINATIONS):.18f}"
+        .rstrip("0")
+        .rstrip(".")
+        if total_pages
+        else None
+    )
     return render_template(
         "home.html",
         title="A little HTML. A world to share",
@@ -809,6 +817,7 @@ def home():
         total_lines=total_lines,
         url_combinations_label=PROJECT_ID_COMBINATIONS_LABEL,
         one_guess_denominator=one_guess_denominator,
+        one_guess_percent=one_guess_percent,
     )
 
 

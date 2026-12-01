@@ -18,7 +18,7 @@ Cordium hosts small, self-contained HTML pages. Paste your source or upload a fi
 
 Pages are public and can’t be edited after publishing. Each new page gets a private deletion secret, shown once. Keep the original HTML and save that secret somewhere private.
 
-The home page includes a running line total and URL-guess estimate. The line count is derived from line breaks only; it doesn’t inspect code for meaning or run it. The URL estimate assumes one uniformly random guess against the current live pages, so it isn’t a privacy guarantee.
+The home page includes a running line total and URL-guess estimate, shown as both odds and a percentage. The line count is derived from line breaks only; it doesn’t inspect code for meaning or run it. The URL estimate assumes one uniformly random guess against the current live pages, so it isn’t a privacy guarantee.
 
 ## Publish from a terminal
 
