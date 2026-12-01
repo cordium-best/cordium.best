@@ -78,12 +78,17 @@ button.quiet-action { background: var(--surface); color: var(--link); border: 1p
 .site-header .brand-tail span { margin: 0; }
 .site-header .brand img { width: 28px; height: 28px; }
 .fun-fact { display: grid; gap: 14px; margin-top: 22px; padding: 18px 22px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
-.fun-fact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.fun-fact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; min-width: 0; }
+.fun-fact-grid > div { min-width: 0; }
 .fun-fact .eyebrow { margin-bottom: 4px; }
 .fun-fact p { margin: 0; color: var(--text); font-size: 14px; }
 .fun-fact p strong { font-variant-numeric: tabular-nums; }
-.fun-fact .fun-fact-odds { margin-top: 6px; color: var(--muted); font-size: 13px; }
+.fun-fact .fun-fact-odds { margin-top: 6px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.fun-fact .fun-fact-percent { margin-top: 2px; color: var(--text); font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
 .fun-fact small { line-height: 1.6; }
+@media (max-width: 1000px) {
+  .fun-fact-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
 @media (max-width: 640px) {
   .site-header .brand { font-size: 25px; }
   .site-header .brand img { width: 26px; height: 26px; }
