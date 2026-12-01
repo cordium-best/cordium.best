@@ -10,6 +10,7 @@
 .site-header .github-button:hover, .site-header .github-button:focus-visible { background: var(--surface); border-color: var(--link); color: var(--link); }
 .site-footer { border-top: 1px solid var(--border); padding-top: 24px; margin-top: 36px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; color: var(--small); }
 .site-footer div { display: flex; flex-wrap: wrap; gap: 20px; }
+.site-footer .site-version { flex-basis: 100%; font-size: 12px; }
 .workspace { align-items: start; }
 .editor-panel { animation: settle-in 240ms ease both; }
 .editor-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
