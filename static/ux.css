@@ -115,7 +115,7 @@ button.quiet-action { background: var(--surface); color: var(--link); border: 1p
   min-width: 84px;
   margin: 0;
   padding: 10px 15px;
-  border: 1px solid transparent;
+  border: 1px solid var(--border);
   border-radius: 999px;
   background: transparent;
   color: var(--muted);
