@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Publish a self-contained HTML page. One file, one public link. No account needed.">
+  <title>{{ title }} · cordium</title>
+  <link rel="canonical" href="{{ public_base }}{{ request.path }}">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/static/site.css?v=20261104-original">
+  <link rel="stylesheet" href="/static/ux.css?v=20261105-polish">
+  <script src="/static/theme.js?v=20261104-2" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="/" title="cordium home"><img src="/static/icon.svg" alt="c" width="28" height="28"><span class="brand-tail">ordium<span>.</span></span></a>
+      <nav aria-label="Main navigation">
+        <a class="developers-link" href="/developers">Developers <span aria-hidden="true">↗</span></a>
+        <a href="/policies"><span class="nav-desktop">For humans &amp; machines ↗</span><span class="nav-mobile">Info ↗</span></a>
+        <button class="theme-toggle quiet-button" type="button" aria-label="Switch to light theme">Light</button>
+      </nav>
+    </header>
+    {% block content %}{% endblock %}
+    <footer class="site-footer"><span>A small home for your next idea.</span><div><a href="/status">Status</a><a href="/developers">API &amp; MCP</a><a href="/remove">Remove a page</a><a href="/.well-known/security.txt">Security</a></div><span>One file. Open possibilities.</span></footer>
+  </div>
+</body>
+</html>

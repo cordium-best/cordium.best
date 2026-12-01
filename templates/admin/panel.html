@@ -1,0 +1,26 @@
+{% extends 'admin/base.html' %}
+{% block content %}
+<main id="admin-main">
+  <div class="page-heading"><div><span class="eyebrow">Administration</span><h1>Publications</h1><p class="muted">Search, view and remove published pages.</p></div><a class="button quiet" href="/admin/observability">View health ↗</a></div>
+  <div class="stats" aria-label="Publication statistics">
+    <div><span>Live projects</span><strong>{{ '{:,}'.format(total) }}</strong><small>Available to visit</small></div>
+    <div><span>HTML storage used</span><strong>{{ size|filesize }}</strong><small>Live publications</small></div>
+    <div><span>Reserved links</span><strong>{{ '{:,}'.format(reserved) }}</strong><small>IDs are never reassigned</small></div>
+  </div>
+  <section class="project-section" aria-labelledby="projects-heading">
+    <div class="section-heading"><h2 id="projects-heading">Publications</h2><span class="muted">{{ matches }} result{{ '' if matches == 1 else 's' }}</span></div>
+    <form class="search" method="get" role="search">
+      <label class="sr-only" for="q">Search titles or project IDs</label><input type="search" name="q" id="q" value="{{ query }}" placeholder="Find a title or link ID…" maxlength="120">
+      <label class="sr-only" for="sort">Sort projects</label><select id="sort" name="sort">{% for value,label in [('newest','Newest first'),('oldest','Oldest first'),('largest','Largest first'),('title','Title A–Z')] %}<option value="{{ value }}" {{ 'selected' if sort == value else '' }}>{{ label }}</option>{% endfor %}</select>
+      <button class="primary">Search</button>{% if query %}<a class="clear" href="{{ url_for('admin.panel') }}">Clear</a>{% endif %}
+    </form>
+    <div class="project-list">
+      {% for row in rows %}
+      <article class="project-row"><div class="project-info"><a class="project-title" href="/{{ row.id }}" target="_blank" rel="noopener noreferrer">{{ row.title }} <span aria-hidden="true">↗</span></a><code>{{ row.id }}</code><div class="metadata"><time>{{ row.created|utcdate }}</time><span>{{ row.bytes|filesize }}</span></div></div><a class="button danger-outline" href="{{ url_for('admin.delete',slug=row.id) }}">Remove<span class="sr-only"> {{ row.title }}</span></a></article>
+      {% else %}<div class="empty"><h3>{{ 'No matching pages.' if query else 'No publications yet.' }}</h3><p class="muted">{{ 'Try a different title or link ID.' if query else 'Your publications will appear here.' }}</p>{% if query %}<a href="{{ url_for('admin.panel') }}">Clear search</a>{% endif %}</div>{% endfor %}
+    </div>
+    <nav class="pagination" aria-label="Project pages"><span>Page {{ page }} of {{ pages }}</span><div>{% if page > 1 %}<a class="button quiet" href="{{ url_for('admin.panel',q=query,sort=sort,page=page-1) }}">← Previous</a>{% endif %}{% if page < pages %}<a class="button quiet" href="{{ url_for('admin.panel',q=query,sort=sort,page=page+1) }}">Next →</a>{% endif %}</div></nav>
+  </section>
+  <details class="advanced-actions"><summary>Advanced actions <span>Permanent removal</span></summary><div class="danger-zone"><div><h2>Delete all projects</h2><p>Requires your password and a typed confirmation. This cannot be undone.</p></div><a class="button danger-outline" href="{{ url_for('admin.delete_all') }}">Review deletion →</a></div></details>
+</main>
+{% endblock %}

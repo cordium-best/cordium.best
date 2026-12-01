@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+<main id="main" class="error-page" aria-labelledby="error-title">
+  <div class="error-orbit" aria-hidden="true"><span>{{ status }}</span></div>
+  <p class="error-eyebrow">A pause, not the end</p>
+  <h1 id="error-title">{{ title }}</h1>
+  <p class="error-description">{{ message }}</p>
+  <div class="error-actions">
+    <a class="error-primary" href="/">Back to the editor <span aria-hidden="true">↗</span></a>
+    <a href="mailto:support@cordium.best">Contact support</a>
+  </div>
+  <p class="error-footnote">One file. A fresh start.</p>
+</main>
+{% endblock %}

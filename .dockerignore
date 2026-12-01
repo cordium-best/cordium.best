@@ -1,0 +1,8 @@
+.env
+credentials
+cloudflared
+.git
+__pycache__
+tests
+
+node_modules/

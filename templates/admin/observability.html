@@ -1,0 +1,39 @@
+{% extends 'admin/base.html' %}
+{% block title %}Origin health · cordium{% endblock %}
+{% block content %}
+<main class="origin-health" id="admin-main">
+  <div class="page-heading"><div><span class="eyebrow">Administration</span><h1>Service health</h1><p class="muted">Origin metrics for the last hour.</p></div><a class="button quiet" href="/admin/metrics">Metrics JSON ↗</a></div>
+  <div class="health-alerts" aria-label="Threshold alerts">
+    {% for alert in metrics.alerts %}<p class="notice error" role="alert">{{ alert }}</p>{% else %}<p class="health-all-clear"><span aria-hidden="true"></span>No active threshold alerts.</p>{% endfor %}
+  </div>
+  <section class="stats health-stats" aria-label="Service overview">
+    <div><span>Live projects</span><strong>{{ '{:,}'.format(metrics.projects) }}</strong><small>{{ '{:,}'.format(metrics.allocated_ids) }} reserved links</small></div>
+    <div><span>HTML stored</span><strong>{{ metrics.storage_bytes|filesize }}</strong><small>Live publication content</small></div>
+    <div><span>Waiting publications</span><strong>{{ '{:,}'.format(metrics.queue_depth) }}</strong><small>Oldest wait: {{ metrics.oldest_queue_seconds|round(1) }} s</small></div>
+    <div><span>Upload p95 upper bound</span><strong>{{ metrics.upload_latency_p95_upper_bound_seconds if metrics.upload_latency_p95_upper_bound_seconds is not none else '—' }}<small class="metric-unit">{{ 's' if metrics.upload_latency_p95_upper_bound_seconds is not none else '' }}</small></strong><small>{{ 'No recent uploads' if metrics.upload_latency_p95_upper_bound_seconds is none else 'Request acceptance, last hour' }}</small></div>
+  </section>
+  <div class="health-detail-grid">
+    <section class="health-panel" aria-labelledby="publishing-health"><div class="health-panel-heading"><h2 id="publishing-health">Publishing</h2><p>Queue, latency and cache maintenance.</p></div><dl class="health-facts">
+      <div><dt>Upload p99 upper bound</dt><dd>{{ (metrics.upload_latency_p99_upper_bound_seconds|string + ' s') if metrics.upload_latency_p99_upper_bound_seconds is not none else 'No recent uploads' }}</dd></div>
+      <div><dt>503 responses <span>Last 5 minutes</span></dt><dd>{{ metrics.origin_503_last_five_minutes }}</dd></div>
+      <div><dt>Pending cache purges</dt><dd>{{ metrics.pending_cache_purges }}</dd></div>
+    </dl></section>
+    <section class="health-panel" aria-labelledby="storage-health"><div class="health-panel-heading"><h2 id="storage-health">Storage activity</h2><p>Content and permanent link reservations.</p></div><dl class="health-facts">
+      <div><dt>Committed storage <span>HTML and reserved metadata</span></dt><dd>{{ metrics.storage_charged_bytes|filesize }}</dd></div>
+      <div><dt>Queued HTML</dt><dd>{{ metrics.queued_bytes|filesize }}</dd></div>
+      <div><dt>Live HTML growth <span>Per hour</span></dt><dd>{% if metrics.storage_growth_bytes_per_hour is none %}Collecting baseline{% else %}{{ '−' if metrics.storage_growth_bytes_per_hour < 0 else '+' }}{{ (metrics.storage_growth_bytes_per_hour|abs)|filesize }}{% endif %}</dd></div>
+    </dl></section>
+  </div>
+  <section class="health-panel" aria-labelledby="traffic-heading"><div class="health-panel-heading"><h2 id="traffic-heading">Where origin traffic goes</h2><p>Top paths by response bytes in the last hour. Edge cache hits do not reach the origin.</p></div>
+    <div class="health-table-scroll" tabindex="0" role="region" aria-label="Origin traffic by path"><table class="health-table"><thead><tr><th scope="col">Path</th><th scope="col">Requests</th><th scope="col">Response data</th></tr></thead><tbody>
+      {% for path in metrics.html_and_api_paths_last_hour %}<tr><td><code>{{ path.path }}</code></td><td>{{ '{:,}'.format(path.requests) }}</td><td>{{ path.bytes|filesize }}</td></tr>{% else %}<tr><td colspan="3" class="health-empty">No origin traffic recorded in this window.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section class="health-panel" aria-labelledby="clients-heading"><div class="health-panel-heading"><h2 id="clients-heading">Rate limited clients</h2><p>Rotating keyed identifiers, never raw IP addresses. Responses in the last hour.</p></div>
+    <div class="health-table-scroll" tabindex="0" role="region" aria-label="Rate limited clients"><table class="health-table"><thead><tr><th scope="col">Client identifier</th><th scope="col">429 responses</th></tr></thead><tbody>
+      {% for client in metrics.throttled_clients_last_hour %}<tr><td><code>{{ client.client }}</code></td><td>{{ '{:,}'.format(client.responses) }}</td></tr>{% else %}<tr><td colspan="2" class="health-empty">No rate limited clients in this window.</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <p class="fine health-footnote">Reload to update this snapshot. Latency values are histogram upper bounds, not exact percentiles. These metrics describe the origin; they are not a global uptime guarantee.</p>
+</main>
+{% endblock %}

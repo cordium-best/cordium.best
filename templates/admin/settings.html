@@ -1,0 +1,57 @@
+{% extends 'admin/base.html' %}
+{% block title %}Limits & settings | cordium admin{% endblock %}
+{% block scripts %}<script src="/static/settings.js?v=20261105-availability" defer></script>{% endblock %}
+{% block content %}
+<main class="settings-page" id="admin-main">
+  <div class="page-heading"><div><span class="eyebrow">Owner settings</span><h1>Publishing settings.</h1><p class="muted">Configure upload limits and storage.</p></div><a class="button quiet" href="{{ url_for('admin.panel') }}">← Projects</a></div>
+  {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+  <section class="settings-card publishing-control-card" aria-labelledby="availability-heading">
+    <h2 id="availability-heading">Publishing availability</h2>
+    <p class="muted">Currently {{ 'paused' if availability_state.paused else 'open' }}. Stop new uploads manually or set a pause window. Existing pages, accepted uploads, status checks and deletion keep working.</p>
+    <form method="post" action="{{ url_for('admin.publishing') }}" class="publishing-control-form">
+      <input type="hidden" name="csrf" value="{{ csrf('publishing') }}">
+      <label for="publishing-mode">Publishing mode</label>
+      <select id="publishing-mode" name="publishing_mode"><option value="open" {{ 'selected' if availability.mode == 'open' else '' }}>Open — accept uploads</option><option value="paused" {{ 'selected' if availability.mode == 'paused' else '' }}>Paused — stop new uploads</option><option value="scheduled" {{ 'selected' if availability.mode == 'scheduled' else '' }}>Scheduled — choose a pause window</option></select>
+      <div class="rate-fields publishing-schedule">
+        <div><label for="pause-start">Pause starts (<span data-schedule-zone>UTC</span>)</label><input id="pause-start" name="pause_start" type="datetime-local" data-schedule-date data-utc="{{ availability_state.scheduled_start or '' }}"><input type="hidden" name="pause_start_utc"></div>
+        <div><label for="pause-end">Resume at (<span data-schedule-zone>UTC</span>)</label><input id="pause-end" name="pause_end" type="datetime-local" data-schedule-date data-utc="{{ availability_state.resume_at or '' }}"><input type="hidden" name="pause_end_utc"></div>
+      </div>
+      <p class="fine" id="publishing-schedule-help">Paused starts immediately. Leave Resume at empty to resume manually. Scheduled needs both times. Choose Open to cancel a pause or schedule.</p>
+      <label for="publishing-message">Public message <span class="fine">optional</span></label><input id="publishing-message" name="publishing_message" maxlength="160" value="{{ availability.message }}" placeholder="Publishing is paused for maintenance."><p class="fine">This message is public. Keep private information out of it.</p>
+      <label for="publishing-password">Admin password</label><div class="availability-save"><input id="publishing-password" name="password" type="password" autocomplete="current-password" required><button class="primary">Save availability</button></div>
+    </form>
+  </section>
+  <form method="post" class="settings-form">
+    <input type="hidden" name="size_units" value="decimal">
+    <input type="hidden" name="csrf" value="{{ csrf('settings') }}">
+    <section class="settings-card" aria-labelledby="rate-heading">
+      <h2 id="rate-heading">Hourly upload limits</h2>
+      <p class="muted">Choose how many publishing attempts one IP address gets. Website/API and MCP have separate allowances.</p>
+      <div class="primary-upload-limits">
+        <div class="upload-limit-control"><label for="upload_attempts_per_hour">Website &amp; API uploads</label><div class="setting-input"><input id="upload_attempts_per_hour" name="upload_attempts_per_hour" type="number" min="1" max="10000" step="1" value="{{ active_limits.upload_attempts_per_hour }}" data-upload-limit="Website/API" aria-describedby="upload-limit-help" required><span>/ hour / IP</span></div><p id="upload-limit-help" class="fine" data-limit-description="upload_attempts_per_hour">{{ active_limits.upload_attempts_per_hour }} website or REST API publishing attempts per IP, each hour.</p></div>
+        <div class="upload-limit-control"><label for="mcp_upload_attempts_per_hour">MCP uploads</label><div class="setting-input"><input id="mcp_upload_attempts_per_hour" name="mcp_upload_attempts_per_hour" type="number" min="1" max="10000" step="1" value="{{ active_limits.mcp_upload_attempts_per_hour }}" data-upload-limit="MCP" aria-describedby="mcp-upload-limit-help" required><span>/ hour / IP</span></div><p id="mcp-upload-limit-help" class="fine" data-limit-description="mcp_upload_attempts_per_hour">{{ active_limits.mcp_upload_attempts_per_hour }} AI-client publishing attempts per IP, each hour.</p></div>
+      </div>
+      <p class="fine">Failed attempts count. Reading project information does not use an upload allowance. Both publishing routes still share the advanced upload traffic budget.</p>
+      <details class="advanced-limits">
+        <summary>Advanced limits <span>Usually safe to leave unchanged</span></summary>
+        <p class="fine">These protect bandwidth and automated traffic. You do not need to change them to adjust uploads per hour.</p>
+        {% set explanations = {
+          'upload_bytes_per_hour': ('Upload traffic per hour', 'Total data one visitor can send while publishing, including request overhead. A visitor stops at whichever comes first: this budget or the upload count.'),
+          'mcp_requests_per_minute': ('AI client requests per minute', 'How often one visitor can call the MCP integration. Includes publishing and information requests; it does not change the hourly MCP upload allowance.'),
+          'mcp_bytes_per_hour': ('AI client traffic per hour', 'Total data one visitor can send through MCP, including requests that only read information.'),
+          'author_deletes_per_window': ('Removal attempts per 15 minutes', 'How often one visitor can try a deletion secret. Helps prevent guessing; the secret is still required.')
+        } %}
+        <div class="rate-fields">{% for field in rate_fields if field.key not in ('upload_attempts_per_hour', 'mcp_upload_attempts_per_hour') %}<div><label for="{{ field.key }}">{{ explanations[field.key][0] }}</label><div class="setting-input"><input id="{{ field.key }}" name="{{ field.key }}" type="number" min="{{ (field.minimum * field.factor)|megabytes if field.factor > 1 else field.minimum }}" max="{{ (field.maximum * field.factor)|megabytes if field.factor > 1 else field.maximum }}" step="{{ '0.000001' if field.factor > 1 else '1' }}" value="{{ active_limits[field.key]|megabytes if field.factor > 1 else active_limits[field.key] }}" aria-describedby="{{ field.key }}-help" required><span>{{ 'MB' if field.factor > 1 else field.unit }}</span></div><p id="{{ field.key }}-help" class="fine">{{ explanations[field.key][1] }}</p></div>{% endfor %}</div>
+      </details>
+      <p class="fine">Hourly allowances reset at the start of each UTC hour. Changing a limit keeps usage already counted. Admin sign-in protection stays on.</p>
+    </section>
+    <section class="settings-card" aria-labelledby="storage-heading">
+      <h2 id="storage-heading">Storage and page size</h2><p class="muted">{{ used|filesize }} currently charged to storage. These settings control space, rather than how often someone uploads.</p>
+      <div class="storage-fields"><div><label for="storage-amount">Total storage budget</label><input id="storage-amount" name="storage_amount" type="text" inputmode="decimal" value="{{ storage_amount }}" maxlength="32" required></div><div><label for="storage-unit">Unit</label><select id="storage-unit" name="storage_unit">{% for value,label in [('GB','GB'),('MB','MB'),('TB','TB'),('B','Bytes')] %}<option value="{{ value }}" {{ 'selected' if storage_unit == value else '' }}>{{ label }}</option>{% endfor %}</select></div></div>
+      <p class="fine">The storage budget includes pages, queued uploads and reserved link records. New publishing pauses when it is full; existing pages are preserved. This setting does not add physical disk space. It also caps daily write charges.</p>
+      <label for="html-amount">Maximum size of one page (MB)</label><input id="html-amount" name="html_amount" type="text" inputmode="decimal" value="{{ html_amount }}" maxlength="16" required><p class="fine">How large a single HTML page can be. Up to 32 MB. Lowering this affects new uploads only.</p>
+    </section>
+    <section class="settings-card settings-save" aria-labelledby="save-heading"><h2 id="save-heading">Confirm your changes</h2><p class="muted">Changes apply immediately and persist across restarts.</p><label for="settings-password">Enter your admin password to save</label><input id="settings-password" name="password" type="password" autocomplete="current-password" required><button class="primary full">Save limits</button></section>
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<main id="main" class="document-page narrow">
+  <h1>{{ 'Your page is live.' if publication.state == 'published' else 'Your page is queued.' }}</h1>
+  <p><a href="{{ publication.url }}">{{ publication.url }}</a></p>
+  {% if publication.state == 'queued' %}<p>Wait at least one second, then <a href="{{ publication.status_url }}">check publication status</a>. The public link works once the state is published.</p>{% endif %}
+  {% if publication.deletion_secret %}<h2>Save your private deletion secret</h2><p>Shown once. Keep it separate from the public link. It cannot be recovered.</p><pre>{{ publication.deletion_secret }}</pre>{% endif %}
+  <p><a href="/remove">Remove a page</a> · <a href="/">Publish another</a></p>
+</main>
+{% endblock %}

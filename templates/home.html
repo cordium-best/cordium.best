@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block scripts %}<script src="/static/studio.js?v=20261105-availability" defer></script>{% endblock %}
+{% block content %}
+<main id="main" class="home">
+  <h1>A little HTML. <br> A link to anywhere.</h1>
+  <p class="intro">Drop your page, share your idea. Free HTML hosting. No account. <br> Share a self-contained HTML page with one link.</p>
+  <div class="workspace">
+    <section class="editor-panel" aria-labelledby="editor-heading">
+      <div class="eyebrow">Create &amp; share</div>
+      <h2 id="editor-heading">Give your idea a home.</h2>
+      <form id="upload" action="/publish" method="post" enctype="multipart/form-data">
+        <label for="title">Project name <small>optional</small></label>
+        <input name="title" id="title" maxlength="120" placeholder="Something worth sharing" autocomplete="off">
+        <label for="file">Open an HTML file <small>or paste code below · up to {{ html_limit_mb }} MB</small></label>
+        <input name="file" id="file" type="file" accept=".html,.htm,text/html">
+        <div class="editor-tools"><label for="html">Your HTML</label><button id="example" type="button" class="quiet-action">Try an example</button></div>
+        <textarea name="html" id="html" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="<!doctype html>&#10;<html lang=&quot;en&quot;>&#10;  <h1>Hello, world.</h1>&#10;</html>"></textarea>
+        <p class="publish-note"><small>Include your CSS and JavaScript in the HTML. Anyone with the link can see the page, so keep private information out. New pages can be removed with a private deletion secret. By publishing, you agree to our <a href="/policies">terms</a>.</small></p>
+        <button id="submit" type="submit" aria-live="polite">Create a share link ↗</button>
+        <div id="progress" class="publish-progress" hidden><span class="progress-line" aria-hidden="true"></span><p id="progress-text" role="status" aria-live="polite">Sending your HTML…</p><button id="resume" type="button" class="quiet-action" hidden>Check publication again</button></div>
+        <p id="error" class="error-message" role="alert" hidden></p>
+      </form>
+      <div id="result" class="publication-result" aria-labelledby="result-title" tabindex="-1" hidden>
+        <div class="eyebrow">Your publication</div><h2 id="result-title">Your idea has an address.</h2>
+        <div class="link-row"><a id="public-link" href="/" target="_blank" rel="noopener noreferrer"></a><button id="copy-link" type="button" class="quiet-action">Copy link</button></div>
+        <div class="secret-card"><h3>Save your private deletion secret</h3><p>Shown once. Keep it separate from your public link. Anyone with this secret can remove your page. If it is lost, only an administrator can help.</p><label for="deletion-secret">Deletion secret</label><input id="deletion-secret" readonly autocomplete="off"><div class="button-row"><button id="copy-secret" type="button" class="quiet-action">Copy secret</button><button id="download-secret" type="button" class="quiet-action">Save removal instructions ↓</button></div><p id="secret-warning" role="status"></p></div>
+        <p><small>Keep your original HTML too. Pages have no automatic expiry; availability is not guaranteed. <a href="/remove">Remove a page</a></small></p>
+      </div>
+    </section>
+    <div class="developer-sidebar">
+      <section id="api"><div class="eyebrow">The developer corner</div><h2>Built for your terminal, too.</h2><p>No API key. Send HTML and get a URL back.</p><pre><code>curl https://cordium.best/api/projects \
+  -H 'Content-Type: text/html' \
+  --data-binary @index.html</code></pre><p>JSON and multipart uploads work too. A queued response means your HTML is saved: wait for publication before sharing the link.</p><small>{{ rate_limits.upload_attempts_per_hour }} website/API attempts or {{ rate_limits.mcp_upload_attempts_per_hour }} MCP attempts per IP per UTC hour. Both share {{ rate_limits.upload_bytes_per_hour|megabytes }} MB of request bodies. Invalid attempts count. Storage and daily write budgets also apply.</small><p><a href="/developers">API, MCP &amp; exact limits ↗</a></p></section>
+      <section id="share-prompt"><div class="eyebrow">Bring your AI along</div><h2>One prompt. Ready to share.</h2><p>Give your assistant the details it needs to publish on cordium.</p><label class="sr-only" for="cordium-prompt">cordium publishing instructions</label><textarea id="cordium-prompt" readonly spellcheck="false">cordium (https://cordium.best) hosts public, self-contained HTML without accounts or API keys.
+Connect to https://cordium.best/mcp using Streamable HTTP with no authentication, or read https://cordium.best/llms.txt.
+Only publish content I ask to make public. Use publish_html with HTML and an optional title. On a queued result, honour Retry-After plus jitter and poll get_publication_status until published before sharing the returned preview URL. Honour Retry-After on 429 or 503.
+Show the one-time deletion secret privately so I can save it. Never include it in a public link or log. Existing pages without a secret require administrator removal. Revisions need a new link. Never upload secrets or request administrator credentials.</textarea><button id="copy-prompt" type="button">Copy publishing prompt</button></section>
+    </div>
+  </div>
+  <p class="retention-note"><small>Public pages cannot be edited. New pages can be deleted with their saved secret; older pages require administrator removal. Deleted IDs stay reserved forever. <a href="/policies">Terms &amp; privacy</a></small></p>
+</main>
+{% endblock %}

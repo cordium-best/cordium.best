@@ -1,0 +1,23 @@
+{% extends 'admin/base.html' %}
+{% block title %}Owner sign in | cordium{% endblock %}
+{% block content %}
+<main class="owner-login" id="admin-main">
+  <section class="auth-card" aria-labelledby="login-heading">
+    <div class="login-emblem" aria-hidden="true"><img src="/static/icon.svg" width="36" height="36" alt=""></div>
+    <span class="eyebrow">Administrator access</span>
+    <h1 id="login-heading">Admin sign in</h1>
+    <p class="muted">Manage publications and service settings.</p>
+    {% if error %}<p class="notice error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+      <input type="hidden" name="csrf" value="{{ csrf('login') }}">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" maxlength="200" required autofocus>
+      <label for="password">Password</label>
+      <div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required><button type="button" id="show-password" class="show-password" aria-label="Show password" aria-pressed="false" hidden>Show</button></div>
+      <button class="primary full">Sign in <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="fine login-note">Administrator access only. Sessions expire after 30 minutes.</p>
+  </section>
+  <a class="login-return" href="/">← Back to cordium</a>
+</main>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block scripts %}<script src="/static/removal.js?v=20261104-3" defer></script>{% endblock %}
+{% block content %}
+<main id="main" class="document-page narrow">
+  <p class="eyebrow">Your page. Your decision.</p><h1>Take a page down.</h1>
+  <p>Use the private deletion secret you saved when publishing. Removal is permanent. The ID stays reserved forever, so this link can never show somebody else’s page.</p>
+  <form id="removal-form">
+    <label for="project-id">Public page link or 12-character ID</label><input id="project-id" required autocomplete="off" placeholder="https://cordium.best/…">
+    <label for="removal-secret">Deletion secret</label><input id="removal-secret" type="password" required autocomplete="off">
+    <label class="check-label"><input type="checkbox" required> I understand this permanently removes the page.</label>
+    <button class="primary-button" type="submit">Permanently remove page <span aria-hidden="true">↗</span></button>
+    <p id="removal-status" role="status" aria-live="polite"></p>
+  </form>
+  <p class="small-copy">No secret? We cannot recover or issue one for an existing page. Older publications have no author secret. Contact the administrator at <a href="mailto:{{ contact }}">{{ contact }}</a>. IP addresses do not prove ownership. Browser copies, downloads, and third-party archives cannot be recalled; edge copies expire within 5 minutes plus up to 30 seconds of revalidation.</p>
+</main>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block scripts %}<script src="/static/status.js?v=20261105-availability" defer></script>{% endblock %}
+{% block content %}
+<main id="main" class="status-page">
+  <div class="status-heading"><div><p class="eyebrow">cordium</p><h1>Service status</h1><p>Current availability and publication statistics.</p></div></div>
+  <section class="public-stats" aria-label="Publication statistics">
+    <div><span>Live projects</span><strong id="status-live">{{ '{:,}'.format(statistics.live) if statistics else '—' }}</strong><small>Pages available to visit</small></div>
+    <div><span>Reserved links</span><strong id="status-reserved">{{ '{:,}'.format(statistics.reserved) if statistics else '—' }}</strong><small>All allocated IDs, including removed pages</small></div>
+    <div><span>HTML storage used</span><strong id="status-storage">{{ statistics.html_bytes|filesize if statistics else '—' }}</strong><small>HTML in live publications</small></div>
+  </section>
+  <section class="health-card" aria-labelledby="health-heading">
+    <div class="health-summary" aria-live="polite"><span class="health-dot {{ 'health-warning' if not healthy or publishing.paused else '' }}" aria-hidden="true"></span><div><h2 id="health-heading">{{ 'Service needs attention' if not healthy else ('Publishing is paused' if publishing.paused else 'Current checks are passing') }}</h2><p id="health-description">{{ ('Existing pages remain available. ' + publishing.message) if healthy and publishing.paused else ('The application and database are responding, with no publication waiting over a minute.' if healthy else 'Some checks are delayed or unavailable. Keep a copy of your HTML and check again shortly.') }}</p></div></div>
+    <dl class="health-checks"><div><dt>New publishing</dt><dd id="status-publishing">{{ 'Paused' if publishing.paused else 'Open' }}</dd></div><div><dt>Web application</dt><dd id="status-application">Responding</dd></div><div><dt>Publication database</dt><dd id="status-database">{{ 'Reachable' if database_ok else 'Unavailable' }}</dd></div><div><dt>Publication queue</dt><dd id="status-queue">{{ 'Could not check' if not database_ok else ('Delayed' if queue_delayed else 'No prolonged waits') }}</dd></div></dl>
+    <p class="health-time">Checked at <time id="status-checked">{{ checked_at }}</time>. Updates every 10 seconds while this tab is visible.</p>
+  <p id="status-update-error" class="health-time" role="status" hidden></p>
+    <noscript><p class="health-time">Enable JavaScript for automatic updates. This is the status when the page was opened.</p></noscript>
+  </section>
+  <p class="status-note">These are current application checks, not historical uptime or independent monitoring. HTML storage includes live pages only; reserved links also include removed pages and queued publications. No visitor or author information is shown.</p>
+  <a href="mailto:support@cordium.best">Something looks wrong? Contact support ↗</a>
+</main>
+{% endblock %}
