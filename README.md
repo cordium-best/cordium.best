@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="static/icon.svg" width="48" height="48" alt="cordium icon">
+
 # cordium
 
 **A little HTML. A link to anywhere.**
