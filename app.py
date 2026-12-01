@@ -390,11 +390,7 @@ def headers(r):
         )
         and r.status_code == 200
     ):
-        if request.path == "/":
-            r.headers["Cache-Control"] = "no-store"
-            r.headers["Cloudflare-CDN-Cache-Control"] = "no-store"
-        else:
-            r.headers["Cache-Control"] = "public, max-age=0, s-maxage=300"
+        r.headers["Cache-Control"] = "public, max-age=0, s-maxage=300"
     if (
         r.status_code == 200
         and r.mimetype == "text/html"
