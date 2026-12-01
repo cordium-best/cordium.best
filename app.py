@@ -23,6 +23,12 @@ app.config["MAX_CONTENT_LENGTH"] = 65536
 DB = os.getenv("DATABASE", "/data/cordium.sqlite3")
 CONTACT = "support@cordium.best"
 BASE = os.getenv("PUBLIC_URL", "https://cordium.best").rstrip("/")
+PROJECT_ID_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789"
+PROJECT_ID_LENGTH = 12
+PROJECT_ID_COMBINATIONS = len(PROJECT_ID_ALPHABET) ** PROJECT_ID_LENGTH
+PROJECT_ID_COMBINATIONS_LABEL = (
+    f"{PROJECT_ID_COMBINATIONS / 10**18:.2f} quintillion"
+)
 ICON_VERSION = hashlib.sha256(
     open(os.path.join(app.static_folder, "icon-192.png"), "rb").read()
 ).hexdigest()[:12]
@@ -622,7 +628,7 @@ def health():
 
 def new_project_id():
     return "".join(
-        secrets.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(12)
+        secrets.choice(PROJECT_ID_ALPHABET) for _ in range(PROJECT_ID_LENGTH)
     )
 
 
@@ -790,12 +796,19 @@ def home():
         total_pages, total_lines = connection.execute(
             "SELECT count(*), coalesce(sum(lines), 0) FROM project_line_counts"
         ).fetchone()
+    one_guess_denominator = (
+        (PROJECT_ID_COMBINATIONS + total_pages // 2) // total_pages
+        if total_pages
+        else None
+    )
     return render_template(
         "home.html",
         title="A little HTML. A world to share",
         html_limit_mb=html_limit() / 1000000,
         total_pages=total_pages,
         total_lines=total_lines,
+        url_combinations_label=PROJECT_ID_COMBINATIONS_LABEL,
+        one_guess_denominator=one_guess_denominator,
     )
 
 
