@@ -18,6 +18,8 @@ Cordium hosts small, self-contained HTML pages. Paste your source or upload a fi
 
 Pages are public and can’t be edited after publishing. Each new page gets a private deletion secret, shown once. Keep the original HTML and save that secret somewhere private.
 
+The home page includes a running total of lines across live pages. It counts line breaks only; it doesn’t inspect or run page content for the statistic.
+
 ## Publish from a terminal
 
 ```sh
@@ -58,6 +60,17 @@ The worker can invalidate Cloudflare cache entries after a page is removed. For 
 Once the environment file and deployment credentials are in place, build and start the app and workers with `docker compose up -d --build --scale worker=4`. Start the tunnel with `docker compose --profile tunnel up -d cloudflared`. Set `PUBLIC_URL` to the public HTTPS address, and enable `TRUST_CLOUDFLARE` only when requests arrive through Cloudflare.
 
 The SQLite database is stored in the Compose `data` volume. Back it up before upgrades and keep an off-host copy. The scripts in `scripts/` include backup, restore verification, and health-check helpers.
+
+When upgrading an existing database to add the line-count display, back up first, then build the image, stop the app and workers, backfill, and restart:
+
+```sh
+docker compose build app worker
+docker compose stop app worker
+docker compose run --rm --no-deps app python scripts/migrate_page_lines.py
+docker compose up -d --no-build --scale worker=4 app worker
+```
+
+The migration reads live HTML only to count its lines. It doesn’t print or interpret the source, and it’s safe to run again.
 
 ## Project map
 

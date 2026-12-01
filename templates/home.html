@@ -37,6 +37,10 @@ Only publish content I ask to make public. Use publish_html with HTML and an opt
 Show the one-time deletion secret privately so I can save it. Never include it in a public link or log. Existing pages without a secret require administrator removal. Revisions need a new link. Never upload secrets or request administrator credentials.</textarea><button id="copy-prompt" type="button">Copy publishing prompt</button></section>
     </div>
   </div>
+  <aside class="fun-fact" aria-labelledby="fun-fact-title">
+    <div><div class="eyebrow" id="fun-fact-title">A little fun fact</div><p><strong>{{ "{:,}".format(total_lines) }}</strong> lines of HTML across <strong>{{ "{:,}".format(total_pages) }}</strong> live pages.</p></div>
+    <small>We count line breaks only. Page contents aren’t analyzed or run for this number.</small>
+  </aside>
   <p class="retention-note"><small>Public pages cannot be edited. New pages can be deleted with their saved secret; older pages require administrator removal. Deleted IDs stay reserved forever. <a href="/policies">Terms &amp; privacy</a></small></p>
 </main>
 {% endblock %}

@@ -255,6 +255,10 @@ def process_one(database):
             (job["id"], job["title"], job["html"], job["bytes"], int(job["created"])),
         )
         connection.execute(
+            "INSERT INTO project_line_counts(id,lines) VALUES(?,?)",
+            (job["id"], len(job["html"].splitlines())),
+        )
+        connection.execute(
             "INSERT INTO project_authors VALUES(?,?)", (job["id"], job["deletion_hash"])
         )
         connection.execute(

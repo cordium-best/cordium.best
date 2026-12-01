@@ -6,6 +6,7 @@ COPY publishing_control.py service_limits.py app.py admin_routes.py mcp_routes.p
 COPY templates ./templates
 RUN chmod -R a+rX /app/templates
 COPY static ./static
+COPY scripts/migrate_page_lines.py ./scripts/migrate_page_lines.py
 USER cordium
 EXPOSE 8080
 CMD ["gunicorn","--bind","0.0.0.0:8080","--workers","4","--threads","8","--timeout","30","--no-control-socket","--access-logfile","-","app:app"]

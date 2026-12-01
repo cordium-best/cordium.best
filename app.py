@@ -88,6 +88,8 @@ with db() as c:
     c.execute("PRAGMA journal_mode=WAL")
     c.executescript("""
  CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY,title TEXT,html TEXT,bytes INTEGER,created INTEGER);
+ CREATE TABLE IF NOT EXISTS project_line_counts(id TEXT PRIMARY KEY,lines INTEGER NOT NULL CHECK(lines >= 0));
+ CREATE TRIGGER IF NOT EXISTS project_line_counts_delete AFTER DELETE ON projects BEGIN DELETE FROM project_line_counts WHERE id=OLD.id; END;
  CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS limits(key TEXT PRIMARY KEY,count INTEGER,expires INTEGER);
  CREATE TABLE IF NOT EXISTS project_ids(id TEXT PRIMARY KEY);
@@ -784,10 +786,16 @@ def public_template_context():
 
 @app.get("/")
 def home():
+    with db() as connection:
+        total_pages, total_lines = connection.execute(
+            "SELECT count(*), coalesce(sum(lines), 0) FROM project_line_counts"
+        ).fetchone()
     return render_template(
         "home.html",
         title="A little HTML. A world to share",
         html_limit_mb=html_limit() / 1000000,
+        total_pages=total_pages,
+        total_lines=total_lines,
     )
 
 
