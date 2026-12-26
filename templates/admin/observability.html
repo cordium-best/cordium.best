@@ -1,12 +1,14 @@
 {% extends 'admin/base.html' %}
+{% import 'icons.html' as icon %}
 {% block title %}Origin health · cordium{% endblock %}
 {% block content %}
 <main class="origin-health" id="admin-main">
-  <div class="page-heading"><div><span class="eyebrow">Administration</span><h1>Service health</h1><p class="muted">Origin metrics for the last hour.</p></div><a class="button quiet" href="/admin/metrics">Metrics JSON ↗</a></div>
+  <h1>Service health</h1>
+  <p class="lead">Origin metrics for the last hour. <a href="/admin/metrics">Metrics JSON {{ icon.up() }}</a></p>
   <div class="health-alerts" aria-label="Threshold alerts">
-    {% for alert in metrics.alerts %}<p class="notice error" role="alert">{{ alert }}</p>{% else %}<p class="health-all-clear"><span aria-hidden="true"></span>No active threshold alerts.</p>{% endfor %}
+    {% for alert in metrics.alerts %}<p class="msg notice err" role="alert">{{ alert }}</p>{% else %}<p class="health-all-clear"><span class="health-dot" aria-hidden="true"></span>No active threshold alerts.</p>{% endfor %}
   </div>
-  <section class="stats health-stats" aria-label="Service overview">
+  <section class="panel stats health-stats" aria-label="Service overview">
     <div><span>Live projects</span><strong>{{ '{:,}'.format(metrics.projects) }}</strong><small>{{ '{:,}'.format(metrics.allocated_ids) }} reserved links</small></div>
     <div><span>HTML stored</span><strong>{{ metrics.storage_bytes|filesize }}</strong><small>Live publication content</small></div>
     <div><span>Waiting publications</span><strong>{{ '{:,}'.format(metrics.queue_depth) }}</strong><small>Oldest wait: {{ metrics.oldest_queue_seconds|round(1) }} s</small></div>

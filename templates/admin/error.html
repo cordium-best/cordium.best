@@ -1,16 +1,18 @@
 {% extends 'admin/base.html' %}
+{% import 'icons.html' as icon %}
 {% set status = status|default('!') %}
 {% block title %}{{ title }} | cordium Admin{% endblock %}
+{% block layout %}split{% endblock %}
 {% block content %}
-<main class="admin-error" id="admin-main">
-  <div class="admin-error-code" aria-hidden="true">{{ status }}</div>
-  <span class="eyebrow">Owner workspace</span>
+<main id="admin-main">
   <h1>{{ title }}</h1>
-  <p class="muted">{{ message }}</p>
-  <div class="admin-error-actions">
-    <a class="button primary" href="{{ url_for('admin.panel') if g.owner else url_for('admin.login') }}">{{ 'Back to projects' if g.owner else 'Owner sign in' }}</a>
-    {% if g.owner %}<a class="button quiet" href="/admin/observability">View health</a>{% endif %}
-    <a class="button quiet" href="/" target="_blank" rel="noopener noreferrer">Visit site ↗</a>
-  </div>
+  <p class="lead">{{ message }}</p>
 </main>
+{% endblock %}
+{% block panel %}
+<section class="panel" aria-label="What you can do"><div class="in">
+  <p class="error-code" aria-hidden="true">{{ status }}</p>
+  <a class="btn main" href="{{ url_for('admin.panel') if g.owner else url_for('admin.login') }}">{{ 'Back to projects' if g.owner else 'Owner sign in' }}</a>
+  <div class="two">{% if g.owner %}<a class="btn second" href="/admin/observability">View health</a>{% endif %}<a class="btn second" href="/" target="_blank" rel="noopener noreferrer">Visit site {{ icon.up() }}</a></div>
+</div></section>
 {% endblock %}

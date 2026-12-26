@@ -350,7 +350,7 @@ def headers(r):
         r.headers["Content-Security-Policy"] = (
             "default-src 'none'; script-src 'self' 'nonce-"
             + getattr(g, "admin_nonce", secrets.token_urlsafe(24))
-            + "'; style-src 'self'; img-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+            + "'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
         )
         r.headers["X-Frame-Options"] = "DENY"
         r.headers["Cross-Origin-Resource-Policy"] = "same-origin"

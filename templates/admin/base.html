@@ -1,42 +1,44 @@
+{% import 'icons.html' as icon -%}
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex,nofollow">
   <title>{% block title %}cordium Admin{% endblock %}</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
-  <link rel="stylesheet" href="/static/admin.css?v=f9b60d3c4191">
-  <link rel="stylesheet" href="/static/admin-ux.css?v=20261211-error">
-  <script nonce="{{ nonce }}">
-    try {
-      document.documentElement.dataset.theme = localStorage.getItem('cordium-theme') === 'light' ? 'light' : 'dark';
-    } catch (error) {}
-  </script>
-  <script src="/static/admin.js?v=c1aee500d1cc" defer></script>
+  <link rel="preload" href="/static/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/cordium.css?v=20261226-1">
+  <link rel="stylesheet" href="/static/cordium-admin.css?v=20261226-1">
+  <script src="/static/theme.js?v=20261226-1"></script>
+  <script src="/static/admin.js?v=20261226-1" defer></script>
   {% block scripts %}{% endblock %}
 </head>
-<body>
-  <div class="admin-shell">
-    <header class="admin-header">
-      <a class="brand" title="cordium admin" href="{{ url_for('admin.panel') }}"><img src="/static/icon.svg" width="28" height="28" alt="c"><span class="brand-tail">ordium<span>.</span></span><small>Admin</small></a>
-      <nav aria-label="Admin navigation">
-        <a href="/" target="_blank" rel="noopener noreferrer">Visit site ↗</a>
-        {% if g.owner %}
-          <a href="{{ url_for('admin.panel') }}" {{ 'aria-current=page' if request.endpoint=='admin.panel' else '' }}>Projects</a>
-          <a href="/admin/observability">Health</a>
-          <a href="{{ url_for('admin.settings') }}" {{ 'aria-current=page' if request.endpoint=='admin.settings' else '' }}>Settings</a>
-        {% endif %}
-        <button class="quiet" id="theme" type="button" aria-label="Switch theme">Theme</button>
-        {% if g.owner %}
-          <form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf" value="{{ csrf('logout') }}"><button class="quiet">Sign out</button></form>
-        {% endif %}
-      </nav>
+<body class="admin {% block layout %}wide{% endblock %}">
+  <div id="home">
+    <a class="skip-link" href="#admin-main">Skip to content</a>
+    <header>
+      <a class="brand" title="cordium admin" href="{{ url_for('admin.panel') }}"><img src="/static/icon.svg" width="28" height="28" alt="c"><span>ordium.</span><small>Admin</small></a>
+      <div class="top">
+        {{ icon.theme_button() }}
+      </div>
     </header>
-    {% for category,message in get_flashed_messages(with_categories=true) %}<p class="notice {{ category }}" role="status">{{ message }}</p>{% endfor %}
+    <nav class="tabs" aria-label="Admin navigation">
+      {% if g.owner %}
+      <a href="{{ url_for('admin.panel') }}" {{ 'aria-current=page' if request.endpoint=='admin.panel' else '' }}>Projects</a>
+      <a href="/admin/observability" {{ 'aria-current=page' if request.path=='/admin/observability' else '' }}>Health</a>
+      <a href="{{ url_for('admin.settings') }}" {{ 'aria-current=page' if request.endpoint=='admin.settings' else '' }}>Settings</a>
+      {% endif %}
+      <a href="/" target="_blank" rel="noopener noreferrer">Visit site {{ icon.up() }}</a>
+      {% if g.owner %}<form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf" value="{{ csrf('logout') }}"><button class="sign-out">Sign out</button></form>{% endif %}
+    </nav>
+    {% for category,message in get_flashed_messages(with_categories=true) %}<p class="msg notice {{ 'err' if category == 'error' else category }}" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
-    <footer class="admin-footer"><span>Administrator access</span><span>Published pages are immutable. Links are never reassigned.</span></footer>
+    <footer><span>Published pages are immutable. Links are never reassigned.</span></footer>
   </div>
+  {% block panel %}{% endblock %}
 </body>
 </html>

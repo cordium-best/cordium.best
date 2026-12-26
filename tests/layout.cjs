@@ -1,32 +1,12 @@
 // Layout checks and screenshots of every public page and step. Run against an isolated staging copy.
 const { chromium } = require('playwright');
+const inspect = require('./inspect.cjs');
 const base = process.env.CORDIUM_TEST_URL || 'http://localhost:14320';
 const out = process.env.SHOTS || '/shots';
 const themes = (process.env.THEMES || 'light,dark').split(',');
 const sizes = { small: [320, 568], phone: [390, 844], sideways: [740, 360], tablet: [820, 1180], pc: [1440, 820], ultrawide: [3440, 1330] };
 const wanted = (process.env.SIZES || Object.keys(sizes).join(',')).split(',');
 const failures = [];
-
-// Runs in the page: finds sideways scroll, small targets and text that is cut off.
-function inspect() {
-  const found = [];
-  const root = document.documentElement;
-  if (root.scrollWidth > innerWidth) found.push(`sideways scroll ${root.scrollWidth} > ${innerWidth}`);
-  const scope = document.querySelector('dialog[open]') || document;
-  for (const element of scope.querySelectorAll('a,button,input,textarea,summary,h1,h2,h3,p,small,b,dd,dt,label')) {
-    if (element.closest('[inert]') || !element.checkVisibility({ visibilityProperty: true }) || element.closest('.skip-link')) continue;
-    const box = element.getBoundingClientRect();
-    if (!box.width || !box.height) continue;
-    const name = `${element.tagName.toLowerCase()}#${element.id || element.className} "${(element.textContent || '').trim().slice(0, 30)}"`;
-    if (box.left < -1 || box.right > innerWidth + 1) found.push(`off screen: ${name}`);
-    const style = getComputedStyle(element);
-    if (element.scrollWidth > element.clientWidth + 1 && style.display !== 'inline' && style.overflowX !== 'auto' && style.textOverflow !== 'ellipsis' && element.tagName !== 'INPUT' && element.tagName !== 'TEXTAREA') found.push(`cut off: ${name}`);
-    const target = element.matches('a,button,textarea,input:not([type=checkbox])');
-    const inText = element.matches('p a, li a:not(.rows a)') && style.display === 'inline';
-    if (target && !inText && (box.height < 43.5 || box.width < 43.5)) found.push(`small target ${Math.round(box.width)}x${Math.round(box.height)}: ${name}`);
-  }
-  return found;
-}
 
 (async () => {
   const browser = await chromium.launch();
