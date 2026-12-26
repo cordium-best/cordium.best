@@ -220,7 +220,7 @@ footer .few{display:none!important}
 .doc h1{font-size:3.4rem}
 }
 @media (min-width:1900px) and (min-height:950px){html{font-size:20px}}
-@media (min-width:2800px) and (min-height:1200px){html{font-size:25px}.panel{--cut:200px}}
+@media (min-width:2800px) and (min-height:1200px){html{font-size:21px}.is-home h1{font-size:5.5rem}.split h1{font-size:5.2rem}.panel{--cut:200px}}
 @media (max-width:350px){:root{--gut:16px}.seg button{padding:0 .9rem}}
 @media (max-height:480px){h1{margin-top:6px}.is-home h1{font-size:min(4.2vw,2.1rem)}.split h1{font-size:2rem}.act{padding-top:10px;gap:6px 10px}.stage{flex-basis:7rem}#submit{min-width:0!important}.rows{margin-top:1rem}}
 
