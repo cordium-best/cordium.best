@@ -1,13 +1,14 @@
 {% extends 'base.html' %}
+{% import 'icons.html' as icon %}
 {% set status = status|default('!') %}
-{% set eyebrow = eyebrow|default('Something went wrong') %}
 {% set contact = contact|default('cordium@inpriv.xyz') %}
 {% set requested_path = requested_path|default('') %}
+{% block scripts %}<script src="/static/error.js?v=20261211-2" defer></script>{% endblock %}
+{% block layout %}split{% endblock %}
 {% block content %}
-<main id="main" class="error-page" aria-labelledby="error-title">
-  <p class="error-code" aria-hidden="true">{{ status }}</p>
+<main id="main" aria-labelledby="error-title">
   <h1 id="error-title">{{ title }}</h1>
-  <p class="error-description">{{ message }}</p>
+  <p class="lead error-description">{{ message }}</p>
   {% if status == 404 and requested_path %}
   <p class="error-path">Requested <code>{{ requested_path }}</code></p>
   {% endif %}
@@ -22,11 +23,12 @@
   {% elif status == 507 %}
   <p class="error-note">Nothing was lost. Your HTML was not accepted, so keep your copy safe and try again later.</p>
   {% endif %}
-  <div class="error-actions">
-    <a class="error-primary" href="/">Back to the editor <span aria-hidden="true">↗</span></a>
-    <a class="error-secondary" href="/status">Service status</a>
-    <a class="error-secondary" href="mailto:{{ contact }}">Contact support</a>
-  </div>
 </main>
 {% endblock %}
-{% block scripts %}<script src="/static/error.js?v=20261211-2" defer></script>{% endblock %}
+{% block panel %}
+<section class="panel" aria-label="What you can do"><div class="in">
+  <p class="error-code" aria-hidden="true">{{ status }}</p>
+  <a class="btn main" href="/">Put a page online {{ icon.up() }}</a>
+  <div class="two"><a class="btn second" href="/status">Service status</a><a class="btn second" href="mailto:{{ contact }}">Contact support</a></div>
+</div></section>
+{% endblock %}

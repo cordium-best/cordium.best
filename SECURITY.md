@@ -4,6 +4,8 @@ To report a security issue privately, email [cordium@inpriv.xyz](mailto:cordium@
 
 Anonymous publishing intentionally serves untrusted HTML and JavaScript. Public pages retain CSP sandbox without allow-same-origin, object-src none, base-uri none, and frame-ancestors self. form-action none prevents form submission; it does not stop arbitrary scripts from making allowed HTTPS requests or collecting information a visitor types. Do not enter sensitive information in untrusted publications.
 
+The home page previews unpublished HTML in `/preview`, an empty page served with the same sandbox policy as published pages. The HTML reaches it through `postMessage` and is not sent to the server. Never add allow-same-origin to that frame or to published pages: the site keeps deletion keys in `localStorage` under `cordium-pages`, and the opaque origin is what stops uploaded scripts from reading them.
+
 Application scripts use external same-origin files. Admin scripts retain their nonce CSP, with no unsafe-inline script permission. Titles, errors, search terms, and operator metrics render as escaped template text or textContent. SQL values are parameterized; dynamic sort expressions come from a fixed whitelist. Uploaded HTML is deliberately returned verbatim only on its isolated public route.
 
 ## Links and authors

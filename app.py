@@ -1,5 +1,5 @@
 import threading
-import os, sqlite3, secrets, re, time, hmac, hashlib, gzip, json
+import os, sqlite3, secrets, re, time, hmac, hashlib, gzip, json, mimetypes
 from decimal import Decimal
 from html import escape
 from urllib.parse import urlsplit
@@ -18,6 +18,8 @@ from flask import (
     render_template,
     has_request_context,
 )
+
+mimetypes.add_type("font/woff2", ".woff2")
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 65536
@@ -310,6 +312,10 @@ def limited(kind, maximum, window, amount=1, additional_limits=None):
         abort(429, description=str(max(1, (bucket + 1) * window - int(time.time()))))
 
 
+# Published pages and the editor preview run in the same opaque-origin sandbox.
+PUBLISHED_PAGE_POLICY = "sandbox allow-scripts allow-forms; default-src https: data: blob: 'unsafe-inline' 'unsafe-eval'; form-action 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
+
+
 @app.after_request
 def headers(r):
     is_admin_path = request.path == "/admin" or request.path.startswith("/admin/")
@@ -326,10 +332,11 @@ def headers(r):
     r.headers["Content-Security-Policy"] = (
         "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"
     )
+    if request.path == "/preview" and r.status_code == 200:
+        r.headers["Content-Security-Policy"] = PUBLISHED_PAGE_POLICY
+        r.headers["X-Robots-Tag"] = "noindex, nofollow"
     if re.fullmatch("/[a-z0-9]{12}", request.path) and r.status_code in (200, 304):
-        r.headers["Content-Security-Policy"] = (
-            "sandbox allow-scripts allow-forms; default-src https: data: blob: 'unsafe-inline' 'unsafe-eval'; form-action 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'self'"
-        )
+        r.headers["Content-Security-Policy"] = PUBLISHED_PAGE_POLICY
         r.headers["Cache-Control"] = (
             "public, max-age=0, s-maxage=300, stale-while-revalidate=30, stale-if-error=0"
         )
@@ -784,6 +791,15 @@ def author_delete(slug, deletion_secret=None):
         state="deleted",
         message="Removed at origin. Automatic cache purge is queued. Edge copies expire within 5 minutes plus up to 30 seconds of revalidation.",
     )
+
+
+# The home page posts unpublished HTML into this frame. Nothing is sent to the server.
+PREVIEW_PAGE = """<!doctype html><meta charset="utf-8"><title>Preview</title><script>addEventListener('message',function(e){if(e.source!==parent||typeof e.data!=='string')return;document.open();document.write(e.data);document.close()},{once:true});parent.postMessage('ready','*')</script>"""
+
+
+@app.get("/preview")
+def preview():
+    return Response(PREVIEW_PAGE, content_type="text/html; charset=utf-8")
 
 
 @app.get("/<slug>")

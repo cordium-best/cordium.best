@@ -84,7 +84,9 @@ The migration reads live HTML only to count its lines. It doesn’t print or int
 | `admin_routes.py`, `observability.py` | Admin controls and operational metrics |
 | `tests/` | API, queue, browser, and security checks |
 
-Run the Python regression suites with `python tests/run_suite.py`. Browser checks in `tests/browser.cjs` need Playwright and a Chromium install.
+Run the Python regression suites with `python tests/run_suite.py`. Browser checks need Playwright and an isolated copy of the app with empty data: set `CORDIUM_TEST_URL`, then run `tests/browser.cjs` (`BROWSER=firefox` or `webkit` for the other engines) and `tests/layout.cjs`, which checks every page at six screen sizes in both themes.
+
+Public pages use `static/cordium.css`, `static/home.js` and `static/theme.js`. Raise their `?v=` number in the templates whenever they change, because browsers and Cloudflare cache them for a day. `site.css`, `ux.css`, `studio.js` and `site.*` belong to version 1 and are no longer used by any page.
 
 Asset minification uses the pinned packages in `package-lock.json`. Run `npm ci` followed by `npm run build:assets` after changing the source CSS or JavaScript.
 

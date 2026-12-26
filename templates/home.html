@@ -1,50 +1,66 @@
 {% extends 'base.html' %}
-{% block scripts %}<script src="/static/studio.js?v=20261211-ux" defer></script>{% endblock %}
+{% import 'icons.html' as icon %}
+{% block scripts %}<script src="/static/home.js?v=20261226-1" defer></script>{% endblock %}
+{% block layout %}is-home{% endblock %}
 {% block content %}
-<main id="main" class="home">
-  <h1>A little HTML. <br> A link to anywhere.</h1>
-  <p class="intro">Drop your page, share your idea. Free HTML hosting. No account. <br> Share a self-contained HTML page with one link.</p>
-  <div class="workspace">
-    <section class="editor-panel" aria-labelledby="editor-heading">
-      <div class="eyebrow">Create &amp; share</div>
-      <h2 id="editor-heading">Give your idea a home.</h2>
-      <form id="upload" action="/publish" method="post" enctype="multipart/form-data">
-        <label for="title">Project name <small class="inline-hint">optional</small></label>
-        <input name="title" id="title" maxlength="120" placeholder="Something worth sharing" autocomplete="off">
-        <label for="file">Open an HTML file <small>or paste code below · up to {{ html_limit_mb }} MB · drag &amp; drop works</small></label>
-        <input name="file" id="file" type="file" accept=".html,.htm,text/html">
-        <div class="editor-tools"><label for="html">Your HTML</label><button id="example" type="button" class="quiet-action">Try an example</button></div>
-        <textarea name="html" id="html" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="<!doctype html>&#10;<html lang=&quot;en&quot;>&#10;  <h1>Hello, world.</h1>&#10;</html>"></textarea>
-        <div class="editor-meta"><span id="editor-stats" aria-live="polite">0 lines · 0 characters</span><span class="editor-shortcut">Press <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> to publish</span></div>
-        <p class="publish-note"><small>Include your CSS and JavaScript in the HTML. Anyone with the link can see the page, so keep private information out. New pages can be removed with a private deletion secret. By publishing, you agree to our <a href="/policies">terms</a>.</small></p>
-        <button id="submit" type="submit" aria-live="polite">Create a share link ↗</button>
-        <div id="progress" class="publish-progress" hidden><span class="progress-line" aria-hidden="true"></span><p id="progress-text" role="status" aria-live="polite">Sending your HTML…</p><button id="resume" type="button" class="quiet-action" hidden>Check publication again</button></div>
-        <p id="error" class="error-message" role="alert" hidden></p>
-      </form>
-      <div id="result" class="publication-result" aria-labelledby="result-title" tabindex="-1" hidden>
-        <div class="eyebrow">Your publication</div><h2 id="result-title">Your idea has an address.</h2>
-        <div class="link-row"><a id="public-link" href="/" target="_blank" rel="noopener noreferrer"></a><button id="copy-link" type="button" class="quiet-action">Copy link</button></div>
-        <div class="secret-card"><h3>Save your private deletion secret</h3><p>Shown once. Keep it separate from your public link. Anyone with this secret can remove your page. If it is lost, only an administrator can help.</p><label for="deletion-secret">Deletion secret</label><input id="deletion-secret" readonly autocomplete="off"><div class="button-row"><button id="copy-secret" type="button" class="quiet-action">Copy secret</button><button id="download-secret" type="button" class="quiet-action">Save removal instructions ↓</button></div><p id="secret-warning" role="status"></p></div>
-        <p><small>Keep your original HTML too. Pages have no automatic expiry; availability is not guaranteed. <a href="/remove">Remove a page</a></small></p>
-      </div>
-    </section>
-    <div class="developer-sidebar">
-      <section id="api"><div class="eyebrow">The developer corner</div><h2>Built for your terminal, too.</h2><p>No API key. Send HTML and get a URL back.</p><pre><code>curl https://cordium.best/api/projects \
-  -H 'Content-Type: text/html' \
-  --data-binary @index.html</code></pre><p>JSON and multipart uploads work too. A queued response means your HTML is saved: wait for publication before sharing the link.</p><small>{{ rate_limits.upload_attempts_per_hour }} website/API attempts or {{ rate_limits.mcp_upload_attempts_per_hour }} MCP attempts per IP per UTC hour. Both share {{ rate_limits.upload_bytes_per_hour|megabytes }} MB of request bodies. Invalid attempts count. Storage and daily write budgets also apply.</small><p><a href="/developers">API, MCP &amp; exact limits ↗</a></p></section>
-      <section id="share-prompt"><div class="eyebrow">Bring your AI along</div><h2>One prompt. Ready to share.</h2><p>Give your assistant the details it needs to publish on cordium.</p><label class="sr-only" for="cordium-prompt">cordium publishing instructions</label><textarea id="cordium-prompt" readonly spellcheck="false">cordium (https://cordium.best) hosts public, self-contained HTML without accounts or API keys.
+<main id="main">
+  <h1><span>A little HTML.</span> <span>A link to anywhere.</span></h1>
+  <p class="lead">Put a page online and get a link to share. <span>Free, no account.</span></p>
+  <section id="mine" aria-labelledby="mine-title" hidden><h2 id="mine-title">Your pages</h2><ul class="rows" id="pages"></ul><button class="text" id="all-pages" type="button" hidden></button></section>
+  <ul class="rows" id="ways">
+    <li><a href="/developers#mcp" data-sheet="ai"><span><b>Let your AI do it</b><small>Copy one message into your chat</small></span>{{ icon.up() }}</a></li>
+    <li><a href="/developers#publish" data-sheet="dev"><span><b>From a terminal</b><small>One command, no API key</small></span>{{ icon.up() }}</a></li>
+  </ul>
+</main>
+{% endblock %}
+{% block panel %}
+<div id="panel" class="panel" data-s="start" data-limit-mb="{{ html_limit_mb }}" role="region" aria-label="Put a page online">
+  <section id="start"><div class="in">
+    <svg id="glyph" viewBox="19 20 23 23" aria-hidden="true"><path d="M42 20H28L19 29v14h23V33H30v-5h12z"/></svg>
+    <h2 id="drop-text">Drop your HTML file here</h2>
+    <p class="msg err" id="oops" role="alert" hidden></p>
+    <button class="btn main" id="resume" type="button" hidden></button>
+    <button class="btn main" id="paste" type="button">Paste HTML</button>
+    <button class="btn second" id="pick" type="button">Choose a file</button>
+    <div class="extras"><button class="text" id="example" type="button">Try an example</button><button class="text" id="write" type="button">Write it here</button></div>
+  </div></section>
+
+  <section id="check" aria-label="Check your page"><form id="upload" action="/publish" method="post" enctype="multipart/form-data">
+    <div class="bar"><button class="x close" id="leave" type="button" aria-label="Back">{{ icon.cross() }}</button>
+      <div class="seg" role="tablist" aria-label="Show"><button role="tab" type="button" id="tab-preview" aria-controls="stage" aria-selected="true">Preview</button><button role="tab" type="button" id="tab-code" aria-controls="stage" aria-selected="false">Code</button></div><span class="x" aria-hidden="true"></span></div>
+    <label class="plain">Choose an HTML file <small>Up to {{ html_limit_mb }} MB. Or paste your HTML below.</small><input type="file" name="file" id="file" accept=".html,.htm,text/html"></label>
+    <div class="stage" id="stage"><textarea name="html" id="html" aria-label="Your HTML" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste or write your HTML here"></textarea></div>
+    <div class="act">
+      <p class="msg" id="warn" role="status" hidden></p>
+      <p class="msg err" id="error" role="alert" hidden></p>
+      <p class="msg" id="progress-text" role="status" hidden></p>
+      <label>Name <input name="title" id="title" maxlength="120" placeholder="Optional" autocomplete="off" enterkeyhint="done"></label>
+      <button class="btn main" id="submit" type="submit"><i></i><span>Put it online {{ icon.up() }}</span></button>
+      <button class="text" id="edit" type="button" hidden>Make changes instead</button>
+      <p class="note">Anyone with the link can see it. You agree to the <a href="/policies" target="_blank" rel="noopener">terms</a>.</p>
+    </div>
+  </form></section>
+
+  <section id="done" aria-labelledby="result-title"><div class="in">
+    <h2 id="result-title" tabindex="-1">It’s online.</h2>
+    <p class="what" id="what"></p>
+    <p class="addr" id="public-link"></p>
+    <button class="btn main" id="share" type="button">Share link</button>
+    <div class="two"><button class="btn second" id="copy-link" type="button">Copy link</button><a class="btn second" id="open-link" href="/" target="_blank" rel="noopener noreferrer">Open {{ icon.up() }}</a></div>
+    <div class="key"><h3>Want to delete it later?</h3><p id="key-text"></p>
+      <div class="two" id="key-buttons"><button class="btn second" id="download-secret" type="button">Save key {{ icon.down() }}</button><button class="btn second" id="copy-secret" type="button">Copy key</button></div></div>
+    <button class="text" id="again" type="button">Put another page online</button>
+  </div></section>
+</div>
+
+<dialog id="ai" aria-labelledby="ai-title"><div class="head"><h2 id="ai-title">Let your AI do it</h2><button class="x" type="button" data-shut aria-label="Close">{{ icon.cross() }}</button></div><ol><li>Copy this message.</li><li>Paste it into your AI chat.</li><li>Ask it to put your page online.</li></ol><pre tabindex="0" id="cordium-prompt">cordium (https://cordium.best) hosts public, self-contained HTML without accounts or API keys.
 Connect to https://cordium.best/mcp using Streamable HTTP with no authentication, or read https://cordium.best/llms.txt.
 Only publish content I ask to make public. Use publish_html with HTML and an optional title. On a queued result, honour Retry-After plus jitter and poll get_publication_status until published before sharing the returned preview URL. Honour Retry-After on 429 or 503.
-Show the one-time deletion secret privately so I can save it. Never include it in a public link or log. Existing pages without a secret require administrator removal. Revisions need a new link. Never upload secrets or request administrator credentials.</textarea><button id="copy-prompt" type="button">Copy publishing prompt</button></section>
-    </div>
-  </div>
-  <aside class="fun-fact" aria-labelledby="fun-fact-title">
-    <div class="fun-fact-grid">
-      <div><div class="eyebrow" id="fun-fact-title">A little fun fact</div><p><strong>{{ "{:,}".format(total_lines) }}</strong> lines across <strong>{{ "{:,}".format(total_pages) }}</strong> live pages.</p></div>
-      <div><div class="eyebrow">URL combinations</div><p><strong>{{ url_combinations_label }}</strong> possible page IDs.</p>{% if one_guess_denominator %}<p class="fun-fact-odds">One random guess to hit a live page: about <strong>1 in {{ "{:,}".format(one_guess_denominator) }}</strong>.</p><p class="fun-fact-percent">That’s {{ one_guess_percent }}%.</p>{% else %}<p class="fun-fact-odds">Publish a page and the odds will appear here.</p>{% endif %}</div>
-    </div>
-    <small>The line total counts line breaks only; page code isn’t analyzed or run for it. Guess odds assume one uniformly random ID. Anyone with a link can still open that page.</small>
-  </aside>
-  <p class="retention-note"><small>Public pages cannot be edited. New pages can be deleted with their saved secret; older pages require administrator removal. Deleted IDs stay reserved forever. <a href="/policies">Terms &amp; privacy</a></small></p>
-</main>
+Show the one-time deletion secret privately so I can save it. Never include it in a public link or log. Existing pages without a secret require administrator removal. Revisions need a new link. Never upload secrets or request administrator credentials.</pre><button class="btn main" type="button" data-copy="Message copied">Copy message</button></dialog>
+<dialog id="dev" aria-labelledby="dev-title"><div class="head"><h2 id="dev-title">From a terminal</h2><button class="x" type="button" data-shut aria-label="Close">{{ icon.cross() }}</button></div><p>Send a file and get its link back.</p><pre tabindex="0">curl https://cordium.best/api/projects \
+  -H 'Content-Type: text/html' \
+  --data-binary @index.html</pre><p>Up to {{ rate_limits.upload_attempts_per_hour }} website or API uploads and {{ rate_limits.upload_bytes_per_hour|megabytes }} MB an hour. A page can be up to {{ html_limit_mb }} MB. <a href="/developers#limits" target="_blank" rel="noopener">All limits</a></p><button class="btn main" type="button" data-copy="Command copied">Copy command</button></dialog>
+<dialog id="one" aria-labelledby="one-title"><div class="head"><h2 id="one-title"></h2><button class="x" type="button" data-shut aria-label="Close">{{ icon.cross() }}</button></div><p id="one-link"></p><p id="one-note" hidden></p><p class="err" id="one-error" role="alert" hidden></p><button class="btn main" id="one-copy" type="button">Copy link</button><div class="two"><a class="btn second" id="one-open" href="/" target="_blank" rel="noopener noreferrer">Open {{ icon.up() }}</a><button class="btn second" id="one-key" type="button">Copy key</button></div><button class="btn second danger" id="one-delete" type="button">Delete page</button></dialog>
+<div id="say" role="status"></div>
+<template id="arrow">{{ icon.up() }}</template>
 {% endblock %}

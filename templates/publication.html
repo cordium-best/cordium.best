@@ -1,10 +1,19 @@
 {% extends 'base.html' %}
+{% import 'icons.html' as icon %}
+{% block layout %}split{% endblock %}
 {% block content %}
-<main id="main" class="document-page narrow">
-  <h1>{{ 'Your page is live.' if publication.state == 'published' else 'Your page is queued.' }}</h1>
-  <p><a href="{{ publication.url }}">{{ publication.url }}</a></p>
-  {% if publication.state == 'queued' %}<p>Wait at least one second, then <a href="{{ publication.status_url }}">check publication status</a>. The public link works once the state is published.</p>{% endif %}
-  {% if publication.deletion_secret %}<h2>Save your private deletion secret</h2><p>Shown once. Keep it separate from the public link. It cannot be recovered.</p><pre>{{ publication.deletion_secret }}</pre>{% endif %}
-  <p><a href="/remove">Remove a page</a> · <a href="/">Publish another</a></p>
+<main id="main">
+  <h1>{{ 'It’s online.' if publication.state == 'published' else 'Your page is queued.' }}</h1>
+  {% if publication.state == 'queued' %}<p class="lead">It’s saved and goes online by itself, usually within seconds. The link works once it’s online.</p>
+  <p>Wait at least one second, then <a href="{{ publication.status_url }}">check publication status</a>.</p>
+  {% else %}<p class="lead">Anyone with the link can see your page.</p>{% endif %}
+  <p><a href="/">Publish another</a> · <a href="/remove">Remove a page</a></p>
 </main>
+{% endblock %}
+{% block panel %}
+<section class="panel" aria-label="Your publication"><div class="in">
+  <p class="addr">{{ publication.url }}</p>
+  <a class="btn main" href="{{ publication.url }}">Open {{ icon.up() }}</a>
+  {% if publication.deletion_secret %}<div class="key"><h2>Save your private deletion secret</h2><p>This is your deletion key. It’s shown once and can’t be recovered. Keep it separate from the public link.</p><p class="addr">{{ publication.deletion_secret }}</p></div>{% endif %}
+</div></section>
 {% endblock %}

@@ -1,16 +1,23 @@
 {% extends 'base.html' %}
-{% block scripts %}<script src="/static/removal.js?v=20261104-3" defer></script>{% endblock %}
+{% import 'icons.html' as icon %}
+{% block scripts %}<script src="/static/removal.js?v=20261226-1" defer></script>{% endblock %}
+{% block layout %}split{% endblock %}
 {% block content %}
-<main id="main" class="document-page narrow">
-  <p class="eyebrow">Your page. Your decision.</p><h1>Take a page down.</h1>
-  <p>Use the private deletion secret you saved when publishing. Removal is permanent. The ID stays reserved forever, so this link can never show somebody else’s page.</p>
-  <form id="removal-form">
-    <label for="project-id">Public page link or 12-character ID</label><input id="project-id" required autocomplete="off" placeholder="https://cordium.best/…">
-    <label for="removal-secret">Deletion secret</label><input id="removal-secret" type="password" required autocomplete="off">
-    <label class="check-label"><input type="checkbox" required> I understand this permanently removes the page.</label>
-    <button class="primary-button" type="submit">Permanently remove page <span aria-hidden="true">↗</span></button>
-    <p id="removal-status" role="status" aria-live="polite"></p>
-  </form>
-  <p class="small-copy">No secret? We cannot recover or issue one for an existing page. Older publications have no author secret. Contact the administrator at <a href="mailto:{{ contact }}">{{ contact }}</a>. IP addresses do not prove ownership. Browser copies, downloads, and third-party archives cannot be recalled; edge copies expire within 5 minutes plus up to 30 seconds of revalidation.</p>
+<main id="main">
+  <h1>Take a page down.</h1>
+  <p class="lead">Use the private deletion key you got when publishing. Older messages call it the deletion secret.</p>
+  <p>Removal is permanent. The ID stays reserved forever, so this link can never show somebody else’s page.</p>
+  <p>No key? We cannot recover or issue one for an existing page. Older publications have no author key. Contact the administrator at <a href="mailto:{{ contact }}">{{ contact }}</a>. IP addresses do not prove ownership.</p>
+  <p>Browser copies, downloads, and third-party archives cannot be recalled; edge copies expire within 5 minutes plus up to 30 seconds of revalidation.</p>
 </main>
+{% endblock %}
+{% block panel %}
+<section class="panel" aria-label="Remove a page"><form id="removal-form" class="in">
+  <label for="project-id">Public page link or 12-character ID</label><input id="project-id" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://cordium.best/…">
+  <label for="removal-secret">Deletion key</label><input id="removal-secret" type="password" required autocomplete="off">
+  <label class="check-label"><input type="checkbox" required> I understand this permanently removes the page.</label>
+  <button class="btn main" type="submit">Permanently remove page</button>
+  <p id="removal-status" class="msg" role="status" aria-live="polite"></p>
+  <noscript><p class="msg">This form needs JavaScript. You can also use the <a href="/developers#remove">API</a>.</p></noscript>
+</form></section>
 {% endblock %}
