@@ -266,6 +266,7 @@ def register_admin(
                     "error.html",
                     title="Password required",
                     message="Your password is incorrect. Publishing availability was not changed.",
+                    status=403,
                 ),
                 403,
             )
@@ -277,6 +278,7 @@ def register_admin(
                     "error.html",
                     title="Check the publishing schedule",
                     message=str(error),
+                    status=400,
                 ),
                 400,
             )
@@ -558,7 +560,15 @@ def register_admin(
         }
         title, message = messages[error.code]
         response = app.make_response(
-            (render("error.html", title=title, message=message), error.code)
+            (
+                render(
+                    "error.html",
+                    title=title,
+                    message=message,
+                    status=error.code,
+                ),
+                error.code,
+            )
         )
         if error.code == 429:
             response.headers["Retry-After"] = (

@@ -14,6 +14,10 @@ function showError(message) {
   select('#error').hidden = false;
 }
 
+function hideError() {
+  select('#error').hidden = true;
+}
+
 function showProgress(message) {
   select('#progress').hidden = false;
   select('#progress-text').textContent = message;
@@ -135,6 +139,67 @@ select('#upload').addEventListener('submit', event => {
   publish();
 });
 
+const htmlInput = select('#html');
+const editorStats = select('#editor-stats');
+
+function updateEditorStats() {
+  if (!editorStats || !htmlInput) return;
+  const value = htmlInput.value;
+  const lines = value ? value.split(/\r\n|\r|\n/).length : 0;
+  const characters = value.length;
+  editorStats.textContent = `${lines.toLocaleString()} ${lines === 1 ? 'line' : 'lines'} · ${characters.toLocaleString()} ${characters === 1 ? 'character' : 'characters'}`;
+}
+
+htmlInput.addEventListener('input', updateEditorStats);
+updateEditorStats();
+
+const editorPanel = select('.editor-panel');
+let dragDepth = 0;
+const isFileDrag = event => Array.from(event.dataTransfer?.types || []).includes('Files');
+editorPanel.addEventListener('dragenter', event => {
+  if (!isFileDrag(event)) return;
+  event.preventDefault();
+  dragDepth += 1;
+  editorPanel.classList.add('is-dragging');
+});
+editorPanel.addEventListener('dragover', event => {
+  if (!isFileDrag(event)) return;
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy';
+});
+editorPanel.addEventListener('dragleave', event => {
+  if (!isFileDrag(event)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (!dragDepth) editorPanel.classList.remove('is-dragging');
+});
+editorPanel.addEventListener('drop', async event => {
+  if (!isFileDrag(event)) return;
+  event.preventDefault();
+  dragDepth = 0;
+  editorPanel.classList.remove('is-dragging');
+  const file = event.dataTransfer?.files?.[0];
+  if (!file) return;
+  if (!/\.html?$/i.test(file.name) && file.type !== 'text/html') {
+    showError('Drop an .html or .htm file, or paste the code below.');
+    return;
+  }
+  try {
+    htmlInput.value = await file.text();
+    if (!select('#title').value) select('#title').value = file.name.replace(/\.html?$/i, '');
+    hideError();
+    updateEditorStats();
+  } catch (error) {
+    showError('The file could not be read. Try pasting your HTML.');
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && !event.defaultPrevented) {
+    event.preventDefault();
+    select('#upload').requestSubmit();
+  }
+});
+
 select('#resume').addEventListener('click', async () => {
   if (!currentPublication || requestInProgress) return;
   requestInProgress = true;
@@ -158,6 +223,8 @@ select('#file').addEventListener('change', async event => {
   try {
     select('#html').value = await file.text();
     if (!select('#title').value) select('#title').value = file.name.replace(/\.html?$/i, '');
+    hideError();
+    updateEditorStats();
   } catch (error) {
     showError('The file could not be read. Try pasting your HTML.');
   }
@@ -264,6 +331,7 @@ select('#example').addEventListener('click', () => {
 </body>
 </html>`;
   select('#html').focus();
+  updateEditorStats();
 });
 
 async function copyText(button, text) {

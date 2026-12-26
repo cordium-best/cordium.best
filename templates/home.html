@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block scripts %}<script src="/static/studio.js?v=20261105-availability" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/studio.js?v=20261211-ux" defer></script>{% endblock %}
 {% block content %}
 <main id="main" class="home">
   <h1>A little HTML. <br> A link to anywhere.</h1>
@@ -9,12 +9,13 @@
       <div class="eyebrow">Create &amp; share</div>
       <h2 id="editor-heading">Give your idea a home.</h2>
       <form id="upload" action="/publish" method="post" enctype="multipart/form-data">
-        <label for="title">Project name <small>optional</small></label>
+        <label for="title">Project name <small class="inline-hint">optional</small></label>
         <input name="title" id="title" maxlength="120" placeholder="Something worth sharing" autocomplete="off">
-        <label for="file">Open an HTML file <small>or paste code below · up to {{ html_limit_mb }} MB</small></label>
+        <label for="file">Open an HTML file <small>or paste code below · up to {{ html_limit_mb }} MB · drag &amp; drop works</small></label>
         <input name="file" id="file" type="file" accept=".html,.htm,text/html">
         <div class="editor-tools"><label for="html">Your HTML</label><button id="example" type="button" class="quiet-action">Try an example</button></div>
         <textarea name="html" id="html" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="<!doctype html>&#10;<html lang=&quot;en&quot;>&#10;  <h1>Hello, world.</h1>&#10;</html>"></textarea>
+        <div class="editor-meta"><span id="editor-stats" aria-live="polite">0 lines · 0 characters</span><span class="editor-shortcut">Press <kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>Enter</kbd> to publish</span></div>
         <p class="publish-note"><small>Include your CSS and JavaScript in the HTML. Anyone with the link can see the page, so keep private information out. New pages can be removed with a private deletion secret. By publishing, you agree to our <a href="/policies">terms</a>.</small></p>
         <button id="submit" type="submit" aria-live="polite">Create a share link ↗</button>
         <div id="progress" class="publish-progress" hidden><span class="progress-line" aria-hidden="true"></span><p id="progress-text" role="status" aria-live="polite">Sending your HTML…</p><button id="resume" type="button" class="quiet-action" hidden>Check publication again</button></div>

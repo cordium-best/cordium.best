@@ -1,14 +1,32 @@
 {% extends 'base.html' %}
+{% set status = status|default('!') %}
+{% set eyebrow = eyebrow|default('Something went wrong') %}
+{% set contact = contact|default('cordium@inpriv.xyz') %}
+{% set requested_path = requested_path|default('') %}
 {% block content %}
 <main id="main" class="error-page" aria-labelledby="error-title">
-  <div class="error-orbit" aria-hidden="true"><span>{{ status }}</span></div>
-  <p class="error-eyebrow">A pause, not the end</p>
+  <p class="error-code" aria-hidden="true">{{ status }}</p>
   <h1 id="error-title">{{ title }}</h1>
   <p class="error-description">{{ message }}</p>
+  {% if status == 404 and requested_path %}
+  <p class="error-path">Requested <code>{{ requested_path }}</code></p>
+  {% endif %}
+  {% if status == 413 and html_limit_mb %}
+  <p class="error-note">The current limit is about <strong>{{ html_limit_mb }} MB</strong> per upload. Trim the file or inline fewer assets, then try again.</p>
+  {% elif status == 429 %}
+  <p class="error-note">Limits use a rolling hourly window.{% if retry_after %} You can try again in about <strong data-retry="{{ retry_after }}">{{ retry_after }} seconds</strong>.{% endif %}</p>
+  {% elif status == 503 and retry_after %}
+  <p class="error-note">Publishing resumes automatically. Try again in about <strong data-retry="{{ retry_after }}">{{ retry_after }} seconds</strong>.</p>
+  {% elif status == 401 or status == 403 %}
+  <p class="error-note">Not the owner? You can still publish a public page without an account.</p>
+  {% elif status == 507 %}
+  <p class="error-note">Nothing was lost. Your HTML was not accepted, so keep your copy safe and try again later.</p>
+  {% endif %}
   <div class="error-actions">
     <a class="error-primary" href="/">Back to the editor <span aria-hidden="true">↗</span></a>
-    <a href="mailto:cordium@inpriv.xyz">Contact support</a>
+    <a class="error-secondary" href="/status">Service status</a>
+    <a class="error-secondary" href="mailto:{{ contact }}">Contact support</a>
   </div>
-  <p class="error-footnote">One file. A fresh start.</p>
 </main>
 {% endblock %}
+{% block scripts %}<script src="/static/error.js?v=20261211-2" defer></script>{% endblock %}

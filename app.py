@@ -474,6 +474,21 @@ ERROR_PAGES = {
     ),
 }
 
+ERROR_EYEBROWS = {
+    400: "A quick check",
+    401: "Owner access",
+    403: "Owner access",
+    404: "A pause, not the end",
+    405: "A different route",
+    413: "A size check",
+    429: "A rate limit",
+    500: "A small interruption",
+    502: "A small interruption",
+    503: "A short break",
+    504: "A slow moment",
+    507: "A storage check",
+}
+
 
 def application_error(error):
     code = error.code or 500
@@ -485,16 +500,38 @@ def application_error(error):
         ),
     )
     response = error.get_response()
+    if code == 503:
+        response.headers["Retry-After"] = "60"
+    retry_after = None
+    if code in (429, 503):
+        description = str(getattr(error, "description", "") or "")
+        retry_after = (
+            response.headers.get("Retry-After")
+            or (description if description.isdigit() else None)
+            or "60"
+        )
     if request.path.startswith("/api/") or request.path.rstrip("/") == "/mcp":
         response.set_data(json.dumps({"error": message}))
         response.content_type = "application/json"
     else:
-        response.set_data(
-            render_template("error.html", title=title, message=message, status=code)
-        )
+        context = {
+            "title": title,
+            "message": message,
+            "status": code,
+            "eyebrow": ERROR_EYEBROWS.get(code, "An unexpected turn"),
+            "requested_path": request.path,
+            "retry_after": retry_after,
+            "contact": CONTACT,
+        }
+        if code == 413:
+            try:
+                context["html_limit_mb"] = (
+                    format(html_limit() / 1000000, ".6f").rstrip("0").rstrip(".")
+                )
+            except Exception:
+                pass
+        response.set_data(render_template("error.html", **context))
         response.content_type = "text/html; charset=utf-8"
-    if code == 503:
-        response.headers["Retry-After"] = "60"
     return response
 
 
@@ -851,6 +888,10 @@ def publish():
             message=(response.get_json(silent=True) or {}).get(
                 "error", "Publishing could not complete."
             ),
+            status=response.status_code,
+            eyebrow=ERROR_EYEBROWS.get(response.status_code, "An unexpected turn"),
+            requested_path=request.path,
+            contact=CONTACT,
         ),
         response.status_code,
     )

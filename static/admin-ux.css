@@ -150,3 +150,14 @@ button:active:not(:disabled), .button:active { transform: translateY(0); }
 a, button, input, select, textarea, summary, [role="button"] {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* Admin error pages share the owner workspace card language. */
+.admin-error { position: relative; max-width: 620px; margin: clamp(40px, 9vh, 88px) auto; padding: 44px; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); overflow: hidden; }
+.admin-error-code { position: absolute; top: 16px; right: 24px; color: var(--accent); font-size: clamp(52px, 10vw, 88px); font-weight: 700; letter-spacing: -.06em; line-height: 1; opacity: .14; pointer-events: none; }
+.admin-error h1 { font-size: clamp(30px, 5vw, 42px); margin-top: 6px; }
+.admin-error .muted { max-width: 46ch; }
+.admin-error-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+@media (max-width: 640px) {
+  .admin-error { margin: 28px auto; padding: 28px 22px; border-radius: 18px; }
+  .admin-error-actions .button { width: 100%; }
+}

@@ -1,1 +1,16 @@
-{% extends 'admin/base.html' %}{% block title %}{{title}} | cordium Admin{% endblock %}{% block content %}<main class="confirm-card"><span class="eyebrow">Owner workspace</span><h1>{{title}}</h1><p class="muted">{{message}}</p><a class="button primary" href="{{url_for('admin.panel') if g.owner else url_for('admin.login')}}">{{'Back to projects' if g.owner else 'Owner sign in'}}</a></main>{% endblock %}
+{% extends 'admin/base.html' %}
+{% set status = status|default('!') %}
+{% block title %}{{ title }} | cordium Admin{% endblock %}
+{% block content %}
+<main class="admin-error" id="admin-main">
+  <div class="admin-error-code" aria-hidden="true">{{ status }}</div>
+  <span class="eyebrow">Owner workspace</span>
+  <h1>{{ title }}</h1>
+  <p class="muted">{{ message }}</p>
+  <div class="admin-error-actions">
+    <a class="button primary" href="{{ url_for('admin.panel') if g.owner else url_for('admin.login') }}">{{ 'Back to projects' if g.owner else 'Owner sign in' }}</a>
+    {% if g.owner %}<a class="button quiet" href="/admin/observability">View health</a>{% endif %}
+    <a class="button quiet" href="/" target="_blank" rel="noopener noreferrer">Visit site ↗</a>
+  </div>
+</main>
+{% endblock %}
