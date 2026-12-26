@@ -125,6 +125,7 @@ let at = 'start';
 let sending = false; // The upload itself is under way, so leaving could lose the key.
 let lastPublished = null;
 let closingSheet = null;
+let opening = null;
 
 function fitPanel() {
   const covered = !split.matches && at !== 'start';
@@ -144,11 +145,14 @@ function show(next) {
   at = next;
   panel.dataset.s = next;
   fitPanel();
+  // Slides, and never animates the cut corner itself: some phones keep drawing the last animated shape.
+  opening?.cancel();
+  opening = null;
   if (!split.matches && previous === 'start' && !calm.matches && panel.animate) {
-    panel.animate([
-      { clipPath: `polygon(0 ${from.top + 40}px, 40px ${from.top}px, 100% ${from.top}px, 100% 100%, 0 100%)` },
-      { clipPath: 'polygon(0 0px, 0px 0px, 100% 0px, 100% 100%, 0 100%)' }
-    ], { duration: 320, easing: 'cubic-bezier(.25,.8,.25,1)' });
+    opening = panel.animate(
+      [{ transform: `translateY(${from.top}px)` }, { transform: 'none' }],
+      { duration: 280, easing: 'cubic-bezier(.25,.8,.25,1)' }
+    );
   }
   if (next === 'start') {
     const draft = Boolean(code.value.trim());

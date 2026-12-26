@@ -61,8 +61,8 @@ h1{font-size:clamp(1.8rem,9.8vw,3.9rem);margin-top:clamp(18px,5dvh,52px);font-we
 .rows .up{color:var(--dim)}
 #mine{margin-top:2rem}#mine h2{font-size:1.25rem}#mine .rows{margin-top:.75rem}
 
-/* the panel. Its cut corner is the one in the logo. */
-.panel{--c:var(--cut);background:var(--panel);color:var(--on);clip-path:polygon(0 var(--c),var(--c) 0,100% 0,100% 100%,0 100%)}
+/* the panel. Its cut corner is the one in the logo. It is painted, not clipped: Chrome on Android can lose a clip-path. */
+.panel{--c:var(--cut);--edge:calc(var(--c)*.7071);background:linear-gradient(135deg,transparent calc(var(--edge) - .5px),var(--panel) calc(var(--edge) + .5px));color:var(--on)}
 .in{width:100%;max-width:34rem;margin:0 auto}
 #panel{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;flex-direction:column}
 #panel>section{display:none;min-height:0;flex:1;flex-direction:column}

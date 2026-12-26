@@ -387,6 +387,21 @@ const tests = {
     await context.close();
   },
 
+  async 'the cut corner survives the preview and back'(browser) {
+    const { context, page } = await open(browser, phone, { reducedMotion: 'no-preference', init: clipboard('just words') });
+    for (const pause of [30, 400]) {
+      await page.locator(await page.locator('#resume').isVisible() ? '#resume' : '#example').click();
+      await page.waitForTimeout(pause);
+      await page.goBack();
+      await waitState(page, 'start');
+      await page.locator('#paste').click();
+      await page.locator('#oops').waitFor();
+      const panel = await page.locator('#panel').evaluate(element => ({ clip: getComputedStyle(element).clipPath, paint: getComputedStyle(element).backgroundImage, cut: getComputedStyle(element).getPropertyValue('--c').trim(), moving: element.getAnimations().length }));
+      assert(panel.clip === 'none' && /gradient\(135deg/.test(panel.paint) && panel.cut !== '0px' && panel.moving === 0);
+    }
+    await context.close();
+  },
+
   async 'finishing while a sheet is open'(browser) {
     const { context, page } = await open(browser);
     await page.route('**/api/publications/*', async route => {
