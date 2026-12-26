@@ -11,8 +11,8 @@
   <link rel="icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
   <link rel="preload" href="/static/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/cordium.css?v=20261226-1">
-  <link rel="stylesheet" href="/static/cordium-admin.css?v=20261226-1">
+  <link rel="stylesheet" href="/static/cordium.css?v=20261226-2">
+  <link rel="stylesheet" href="/static/cordium-admin.css?v=20261226-2">
   <script src="/static/theme.js?v=20261226-1"></script>
   <script src="/static/admin.js?v=20261226-1" defer></script>
   {% block scripts %}{% endblock %}
@@ -29,15 +29,16 @@
     <nav class="tabs" aria-label="Admin navigation">
       {% if g.owner %}
       <a href="{{ url_for('admin.panel') }}" {{ 'aria-current=page' if request.endpoint=='admin.panel' else '' }}>Projects</a>
+      <a href="/admin/analytics" {{ 'aria-current=page' if request.path=='/admin/analytics' else '' }}>Analytics</a>
       <a href="/admin/observability" {{ 'aria-current=page' if request.path=='/admin/observability' else '' }}>Health</a>
       <a href="{{ url_for('admin.settings') }}" {{ 'aria-current=page' if request.endpoint=='admin.settings' else '' }}>Settings</a>
       {% endif %}
-      <a href="/" target="_blank" rel="noopener noreferrer">Visit site {{ icon.up() }}</a>
+      <a class="visit" href="/" target="_blank" rel="noopener noreferrer">Visit site {{ icon.up() }}</a>
       {% if g.owner %}<form method="post" action="{{ url_for('admin.logout') }}"><input type="hidden" name="csrf" value="{{ csrf('logout') }}"><button class="sign-out">Sign out</button></form>{% endif %}
     </nav>
     {% for category,message in get_flashed_messages(with_categories=true) %}<p class="msg notice {{ 'err' if category == 'error' else category }}" role="status">{{ message }}</p>{% endfor %}
     {% block content %}{% endblock %}
-    <footer><span>Published pages are immutable. Links are never reassigned.</span></footer>
+    <footer><span>Published pages are immutable. Links are never reassigned.</span><a href="/" target="_blank" rel="noopener noreferrer">Visit site {{ icon.up() }}</a></footer>
   </div>
   {% block panel %}{% endblock %}
 </body>

@@ -433,6 +433,7 @@ def headers(r):
             r.set_data(gzip.compress(r.get_data(), compresslevel=6))
             r.headers["Content-Encoding"] = "gzip"
     record_metrics(r)
+    record_analytics(r)
     return r
 
 
@@ -833,6 +834,9 @@ register_admin(
 from observability import initialize_metrics
 
 record_metrics = initialize_metrics(app, db, storage_quota, KEY)
+from analytics import initialize_analytics
+
+record_analytics = initialize_analytics(app, db)
 
 
 @app.context_processor

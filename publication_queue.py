@@ -5,7 +5,7 @@ import hmac
 import secrets
 import time
 
-from flask import abort, jsonify, request
+from flask import abort, g, jsonify, request
 
 METADATA_RESERVATION_BYTES = 4096
 
@@ -222,6 +222,7 @@ def enqueue_publication(
             break
         time.sleep(0.01)
     if deletion_secret:
+        g.new_publication = True
         result["deletion_secret"] = deletion_secret
         result["deletion_notice"] = (
             "Save this secret now. It is shown once and cannot be recovered. Keep it separate from your public link."

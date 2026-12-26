@@ -1,0 +1,57 @@
+{% extends 'admin/base.html' %}
+{% import 'icons.html' as icon %}
+{% block title %}Analytics · cordium{% endblock %}
+{% block scripts %}<script src="/static/analytics.js?v=20261226-1" defer></script>{% endblock %}
+{% set shown = metrics[report.metric] %}
+{% macro amount(value, names) %}{{ '{:,}'.format(value) }} {{ names[1] if value == 1 else names[2] }}{% endmacro %}
+{% block content %}
+<main class="analytics" id="admin-main">
+  <h1>Analytics</h1>
+  <p class="lead">{{ amount(report.cards[0].value, metrics.published) }} published in the last {{ periods[report.days] }}.</p>
+  <nav class="choices" aria-label="Period">{% for days, label in periods.items() %}<a href="?days={{ days }}&amp;show={{ report.metric }}" {{ 'aria-current=true' if days == report.days else '' }}>{{ label }}</a>{% endfor %}</nav>
+  <section class="panel stats health-stats" aria-label="Totals">
+    {% for card in report.cards %}<div><span>{{ card.label }}</span><strong>{{ '{:,}'.format(card.value) }}</strong><small>{{ card.note }}</small></div>{% endfor %}
+  </section>
+
+  <section aria-labelledby="chart-heading">
+    <h2 id="chart-heading">{{ shown[0] }} per {{ 'week' if report.weekly else 'day' }}</h2>
+    <nav class="choices" aria-label="Show in the chart">{% for key, names in metrics.items() %}<a href="?days={{ report.days }}&amp;show={{ key }}#chart-heading" {{ 'aria-current=true' if key == report.metric else '' }}>{{ {'published':'Published','opens':'Opens','home':'Home visits','deleted':'Deleted'}[key] }}</a>{% endfor %}</nav>
+    <p class="readout" id="readout" aria-live="polite" data-hint="Point at a bar, or tap it, to see its number.">Point at a bar, or tap it, to see its number.</p>
+    <div class="chart"><div class="scale" aria-hidden="true"><span>{{ '{:,}'.format(report.ceiling) }}</span><span>{{ '{:,}'.format(report.ceiling // 2) }}</span><span>0</span></div>
+      <ul class="bars" data-bars>{% for bar in report.bars %}<li data-value="{{ bar.label }}: {{ amount(bar.value, shown) }}"><span class="sr">{{ bar.label }}: {{ amount(bar.value, shown) }}</span><i class="h{{ bar.height }}"></i></li>{% endfor %}</ul>
+      <div class="dates" aria-hidden="true"><span>{{ report.bars[0].short }}</span><span>{{ report.bars[(report.bars|length - 1) // 2].short }}</span><span>{{ 'This week' if report.weekly else 'Today' }}</span></div>
+    </div>
+  </section>
+
+  <div class="health-detail-grid">
+    <section aria-labelledby="sources-heading"><h2 id="sources-heading">How pages were published</h2>
+      {% if report.source_total %}<ul class="shares">{% for item in report.sources %}<li><span>{{ item.label }}</span><strong>{{ '{:,}'.format(item.value) }}</strong><i class="track"><i class="w{{ item.percent }}"></i></i></li>{% endfor %}</ul>
+      {% else %}<p class="muted">Nothing yet. This is counted since {{ report.since }}.</p>{% endif %}
+    </section>
+    <section aria-labelledby="top-heading"><h2 id="top-heading">Most opened pages</h2>
+      {% if report.top %}<ol class="top-pages">{% for page in report.top %}<li><a class="project-title" href="/{{ page.id }}" target="_blank" rel="noopener noreferrer"><span>{{ page.title }}</span> {{ icon.up() }}</a><strong>{{ '{:,}'.format(page.opens) }}</strong></li>{% endfor %}</ol>
+      {% else %}<p class="muted">Nothing yet. This is counted since {{ report.since }}.</p>{% endif %}
+    </section>
+  </div>
+
+  <details class="more"><summary>Advanced <span>Busy hours, problems, table and download</span></summary><div class="more-body">
+    <h2>Busy hours</h2><p>{% if report.busiest is not none %}{{ shown[0] }} by hour. The busiest starts at {{ '%02d:00'|format(report.busiest) }} UTC.{% else %}Nothing to show for this period.{% endif %}</p>
+    <p class="readout" id="hour-readout" aria-live="polite" data-hint="Point at a bar, or tap it.">Point at a bar, or tap it.</p>
+    <div class="chart small-chart"><ul class="bars" data-bars="hour-readout">{% for item in report.clock %}<li data-value="{{ '%02d:00'|format(item.hour) }} to {{ '%02d:00'|format((item.hour + 1) % 24) }}: {{ amount(item.value, shown) }}"><span class="sr">{{ '%02d:00'|format(item.hour) }}: {{ item.value }}</span><i class="h{{ item.height }}"></i></li>{% endfor %}</ul><div class="dates" aria-hidden="true"><span>00:00</span><span>12:00</span><span>23:00</span></div></div>
+    <h2>Details</h2>
+    <dl class="health-facts">
+      <div><dt>Average page size</dt><dd>{{ report.details.average_bytes|filesize }}</dd></div>
+      <div><dt>Largest page</dt><dd>{{ report.details.largest_bytes|filesize }}</dd></div>
+      <div><dt>Developer page visits</dt><dd>{{ '{:,}'.format(report.details.developers) }}</dd></div>
+      <div><dt>Opens by bots <span>Search engines, link previews and scripts. Not in the totals above.</span></dt><dd>{{ '{:,}'.format(report.details.bot_opens) }}</dd></div>
+      <div><dt>Refused uploads <span>Website and API: too big, over a limit, paused or not valid</span></dt><dd>{{ '{:,}'.format(report.details.refused) }}</dd></div>
+      <div><dt>Links that led nowhere <span>404 pages</span></dt><dd>{{ '{:,}'.format(report.details.not_found) }}</dd></div>
+      <div><dt>Server errors</dt><dd>{{ '{:,}'.format(report.details.server_errors) }}</dd></div>
+    </dl>
+    <h2>Table</h2>
+    <div class="health-table-scroll" tabindex="0" role="region" aria-label="Numbers behind the chart"><table class="health-table"><thead><tr><th scope="col">{{ 'Week' if report.weekly else 'Day' }}</th><th scope="col">{{ shown[0] }}</th></tr></thead><tbody>{% for bar in report.bars|reverse %}<tr><td>{{ bar.label }}</td><td>{{ '{:,}'.format(bar.value) }}</td></tr>{% endfor %}</tbody></table></div>
+    <a class="btn second small" href="/admin/analytics.csv?days={{ report.days }}" download>Download as CSV {{ icon.down() }}</a>
+  </div></details>
+  <p class="fine health-footnote">Days are in UTC, and today is still counting. Opens and visits are a minimum: Cloudflare answers repeat visits within about 5 minutes itself, so they aren’t counted here. These are totals only. No visitor is identified or followed.</p>
+</main>
+{% endblock %}

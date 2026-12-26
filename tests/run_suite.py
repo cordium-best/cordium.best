@@ -27,6 +27,7 @@ for name in (
     "platform",
     "errors",
     "status_page",
+    "usage_totals",
     "upload_limits",
     "queue_regression",
 ):

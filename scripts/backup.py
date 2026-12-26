@@ -130,6 +130,7 @@ try:
                 "publication_queue.py",
                 "worker.py",
                 "observability.py",
+                "analytics.py",
                 "api_contract.py",
                 "cache_invalidation.py",
                 "requirements.txt",

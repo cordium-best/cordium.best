@@ -176,7 +176,7 @@ cordium is a small Flask app with SQLite and plain CSS and JavaScript. There's n
 - **`app.py`**: pages, publishing API and security headers
 - **`publication_queue.py`**, **`worker.py`**: the queue that puts pages online
 - **`mcp_routes.py`**, **`api_contract.py`**: MCP server and OpenAPI description
-- **`admin_routes.py`**, **`observability.py`**: admin area and health metrics
+- **`admin_routes.py`**, **`observability.py`**, **`analytics.py`**: admin area, health and usage totals
 - **`templates/`**, **`static/`**: everything you see
 - **`tests/`**: API, queue, security, browser and layout tests
 
