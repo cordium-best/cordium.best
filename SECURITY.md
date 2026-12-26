@@ -1,12 +1,31 @@
-# Security boundaries
+# Security
 
-To report a security issue privately, email [cordium@inpriv.xyz](mailto:cordium@inpriv.xyz). Please avoid posting sensitive details in a public issue.
+## Report a problem
+
+Please email [cordium@inpriv.xyz](mailto:cordium@inpriv.xyz) and don't open a public issue. It helps to include:
+
+- what you found, and where
+- the steps to see it happen
+- what someone could do with it
+
+Test only with pages you published yourself. Never include other people's data or deletion keys.
+
+## In short
+
+- **Uploaded pages are untrusted.** They can run JavaScript, but in a sandbox without access to cordium's own storage or cookies.
+- **Links are not passwords.** Anyone with a link can open the page.
+- **Deletion keys are shown once.** The server keeps only a SHA-256 fingerprint, so a lost key can't be recovered. The website also keeps keys in the browser that published the page.
+- **The admin area is separate**, with its own session, stricter browser rules and checks on every change.
+
+The rest of this page describes the details for developers.
+
+## Uploaded pages
 
 Anonymous publishing intentionally serves untrusted HTML and JavaScript. Public pages retain CSP sandbox without allow-same-origin, object-src none, base-uri none, and frame-ancestors self. form-action none prevents form submission; it does not stop arbitrary scripts from making allowed HTTPS requests or collecting information a visitor types. Do not enter sensitive information in untrusted publications.
 
 The home page previews unpublished HTML in `/preview`, an empty page served with the same sandbox policy as published pages. The HTML reaches it through `postMessage` and is not sent to the server. Never add allow-same-origin to that frame or to published pages: the site keeps deletion keys in `localStorage` under `cordium-pages`, and the opaque origin is what stops uploaded scripts from reading them.
 
-Application scripts use external same-origin files. Admin scripts retain their nonce CSP, with no unsafe-inline script permission. Titles, errors, search terms, and operator metrics render as escaped template text or textContent. SQL values are parameterized; dynamic sort expressions come from a fixed whitelist. Uploaded HTML is deliberately returned verbatim only on its isolated public route.
+Application scripts use external same-origin files. Admin scripts keep a stricter policy, with no unsafe-inline permission for scripts or styles. Titles, errors, search terms, and operator metrics render as escaped template text or textContent. SQL values are parameterized; dynamic sort expressions come from a fixed whitelist. Uploaded HTML is deliberately returned verbatim only on its isolated public route.
 
 ## Links and authors
 
@@ -42,4 +61,4 @@ Clients must honour Retry-After plus jitter and poll queued status. Server instr
 
 The test runner uses temporary databases and generated credentials. Suites exercise publication formats/size boundaries, immutable/reserved IDs, queue crash/restart recovery, quota boundaries, independent REST/MCP attempt limits and shared upload-byte budget, author deletion, admin sessions/CSRF/search/bulk actions, application/published CSP, CORS separation and docs. Browser tests exercise mobile/desktop flows, reduced motion, keyboard focus, theme, queued progress, secret download, deletion, and actual form-action enforcement.
 
-Dependency versions are pinned. See the dated audit report for commands actually run and their results. Passing tests or an advisory query is not a blanket security guarantee. Host kernel, full image OS package scans, internet-wide reachability and third-party MCP host retry implementations require separate verification. Never print credentials, cookies, request bodies, deletion secrets, or database contents in diagnostic output.
+Dependency versions are pinned. Passing tests or an advisory query is not a blanket security guarantee. Host kernel, full image OS package scans, internet-wide reachability and third-party MCP host retry implementations require separate verification. Never print credentials, cookies, request bodies, deletion secrets, or database contents in diagnostic output.
