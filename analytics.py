@@ -21,7 +21,7 @@ METRICS = {
 SOURCES = (
     ("from_website", "Website"),
     ("from_api", "API or terminal"),
-    ("from_ai", "AI assistants"),
+    ("from_ai", "AI assistants (MCP)"),
 )
 # The browser name is only compared here. It is never stored.
 BOTS = re.compile(
