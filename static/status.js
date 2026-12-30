@@ -1,5 +1,6 @@
 const statusElements = {
   live: document.querySelector('#status-live'),
+  lines: document.querySelector('#status-lines'),
   reserved: document.querySelector('#status-reserved'),
   storage: document.querySelector('#status-storage'),
   heading: document.querySelector('#health-heading'),
@@ -39,11 +40,12 @@ async function updateStatus() {
         typeof data.queue_delayed !== 'boolean' || !/^\d{2}:\d{2}:\d{2} UTC$/.test(data.checked_at)) {
       throw new Error('Invalid status response');
     }
-    if (data.statistics !== null && !['live', 'reserved', 'html_bytes'].every(key =>
+    if (data.statistics !== null && !['live', 'lines', 'reserved', 'html_bytes'].every(key =>
       Number.isSafeInteger(data.statistics?.[key]) && data.statistics[key] >= 0)) {
       throw new Error('Invalid statistics');
     }
     statusElements.live.textContent = data.statistics ? data.statistics.live.toLocaleString('en-US') : '—';
+    statusElements.lines.textContent = data.statistics ? data.statistics.lines.toLocaleString('en-US') : '—';
     statusElements.reserved.textContent = data.statistics ? data.statistics.reserved.toLocaleString('en-US') : '—';
     statusElements.storage.textContent = data.statistics ? formatStorage(data.statistics.html_bytes) : '—';
     const paused = data.publishing?.paused === true;

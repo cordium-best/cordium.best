@@ -626,6 +626,9 @@ def public_service_health():
     }
     try:
         with db() as connection:
+            lines = connection.execute(
+                "SELECT coalesce(sum(lines),0) FROM project_line_counts"
+            ).fetchone()[0]
             live, html_bytes = connection.execute(
                 "SELECT count(*), coalesce(sum(bytes), 0) FROM projects"
             ).fetchone()
@@ -637,7 +640,12 @@ def public_service_health():
                 "SELECT min(created) FROM publication_jobs WHERE state = 'queued'"
             ).fetchone()[0]
         queue_delayed = oldest is not None and time.time() - oldest > 60
-        statistics = {"live": live, "reserved": reserved, "html_bytes": html_bytes}
+        statistics = {
+            "live": live,
+            "lines": lines,
+            "reserved": reserved,
+            "html_bytes": html_bytes,
+        }
     except sqlite3.Error:
         database_ok = False
     healthy = database_ok and not queue_delayed

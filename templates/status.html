@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block scripts %}<script src="/static/status.js?v=20261105-availability" defer></script>{% endblock %}
+{% block scripts %}<script src="/static/status.js?v=20261230-1" defer></script>{% endblock %}
 {% block layout %}split{% endblock %}
 {% block content %}
 <main id="main">
@@ -7,10 +7,11 @@
   <p class="lead">Current availability and publication statistics.</p>
   <ul class="rows" aria-label="Publication statistics">
     <li class="stat"><span><b>Live projects</b><small>Pages available to visit</small></span><strong id="status-live">{{ '{:,}'.format(statistics.live) if statistics else '—' }}</strong></li>
+    <li class="stat"><span><b>Total lines</b><small>Lines of HTML in live pages</small></span><strong id="status-lines">{{ '{:,}'.format(statistics.lines) if statistics else '—' }}</strong></li>
     <li class="stat"><span><b>Reserved links</b><small>All allocated IDs, including removed pages</small></span><strong id="status-reserved">{{ '{:,}'.format(statistics.reserved) if statistics else '—' }}</strong></li>
     <li class="stat"><span><b>HTML storage used</b><small>HTML in live publications</small></span><strong id="status-storage">{{ statistics.html_bytes|filesize if statistics else '—' }}</strong></li>
   </ul>
-  <p class="status-note">These are current application checks, not historical uptime or independent monitoring. HTML storage includes live pages only; reserved links also include removed pages and queued publications. No visitor or author information is shown.</p>
+  <p class="status-note">These are current application checks, not historical uptime or independent monitoring. Lines and HTML storage include live pages only; reserved links also include removed pages and queued publications. No visitor or author information is shown.</p>
   <p><a href="mailto:cordium@inpriv.xyz">Something looks wrong? Contact support</a></p>
 </main>
 {% endblock %}

@@ -14,8 +14,10 @@ with db() as connection:
         "INSERT INTO projects VALUES(?,?,?,?,?)",
         ("statuspage01", "Private title marker", "<p>hello</p>", 12, int(time.time())),
     )
+    connection.execute("INSERT INTO project_line_counts VALUES(?,?)", ("statuspage01", 1234567))
 response = client.get("/status")
 assert response.status_code == 200
+assert b"Total lines" in response.data and b">1,234,567<" in response.data
 assert response.headers["Cache-Control"] == "no-store"
 assert "Access-Control-Allow-Origin" not in response.headers
 assert b"Live projects" in response.data and b"HTML storage used" in response.data
@@ -67,6 +69,10 @@ assert set(response.json) == {
     "healthy",
     "checked_at",
 }
+assert response.json["statistics"]["lines"] == 1234567
+with db() as connection:
+    connection.execute("DELETE FROM projects WHERE id=?", ("statuspage01",))
+assert client.get("/status.json").json["statistics"]["lines"] == 0
 assert response.headers["Cache-Control"] == "no-store"
 assert "Access-Control-Allow-Origin" not in response.headers
 assert b"status-refresh" not in client.get("/status").data
